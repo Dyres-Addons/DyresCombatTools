@@ -35,6 +35,10 @@ file is under CurseForge's 2 MB limit.
 | File | Title | Caption |
 | --- | --- | --- |
 | artwork/screenshots/tank-threat.png | Threat, tank view | Tanking a pack, every nameplate shows a green shield and your threat on that mob, so you see at a glance that you hold them all. The swing timer under you shows your next swing and that you're in melee range. You get a warning when you lose aggro. |
+| artwork/screenshots/tank-bar.png | The tank bar | Skull, Next marker, Skull and ping, the four pings, and PULL, all on one bar. Skull marks the mob under your mouse, or your target, and it works in combat with no "blocked" popup. |
+| artwork/screenshots/pull-countdown.jpg | Pull countdown | Click PULL or type `/dct pull 10`, and a big countdown shows who started the pull. If you run Deadly Boss Mods or BigWigs, your boss mod shows its own instead. |
+| artwork/screenshots/hunter-swing-timer.jpg | Swing timer and range box | On my Hunter, the red end of the bar is Auto Shot's cast, and the box says HOLD STILL while I'm in it. The green swords and 45% by my target say the Moonstalker is still on my pet. |
+| artwork/screenshots/tank-bar-column.png | Row or column | Want the tank bar as a column? Type `/dyre unlock` and click the turn arrow at the bar's top right, or pick Layout in the settings. |
 | artwork/screenshots/pet-taunt-warning.jpg | Pet taunt warning | In a group where you aren't the tank, a message tells you your pet's taunt is on autocast, so your pet doesn't pull mobs off the tank. |
 
 ## Description
