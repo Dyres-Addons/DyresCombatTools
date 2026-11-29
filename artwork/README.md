@@ -17,3 +17,22 @@ chrome --headless=new --hide-scrollbars --window-size=1024,1024 --force-device-s
 
 Use these files for project pages and distribution branding. Keep this
 directory out of the runtime release ZIP.
+
+## Screenshots
+
+In-game captures by the author on WoW: Forever, in `screenshots/` (listing
+titles and captions are in docs/CURSEFORGE_LISTING.md).
+
+- `screenshots/tank-threat.png` (2026-11-27; the main gallery image): a
+  Paladin tanking four Riverpaw mobs in a party, a green shield at 100% on
+  every nameplate, the swing timer box ("MELEE", main hand) under the
+  character. Cropped from the nameplates down; the purple XP text between
+  the mobs is another AddOn's and could not be cropped out.
+- `screenshots/pet-taunt-warning.jpg` (2026-11-29): a Hunter in a group,
+  "Pet taunt on / Growl is on autocast in a group. Turn it off." A JPEG
+  (quality 92), since the PNG was over CurseForge's 2 MB limit.
+- The Righteous Fury warning shot (2026-11-27) is Dyre's Buff Reminders'
+  message, not this AddOn's (this AddOn warns about pet taunts only), so it
+  lives in DyresBuffReminders/artwork/screenshots.
+
+Retake a screenshot when the feature it shows changes visibly.
