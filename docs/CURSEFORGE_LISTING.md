@@ -18,8 +18,8 @@ tested.
 | License | MIT License |
 | Logo | `artwork/dyres-combat-tools-logo-512.png` (1024 master and SVG source in `artwork/`) |
 | Relations | Dyre's Toolkit (required dependency, slug dyres-toolkit); Dyre's Sounds (optional dependency, slug dyres-sounds) |
-| Source | https://github.com/jbedworth/DyresCombatTools |
-| Issues | https://github.com/jbedworth/DyresCombatTools/issues |
+| Source | https://github.com/Dyres-Addons/DyresCombatTools |
+| Issues | https://github.com/Dyres-Addons/DyresCombatTools/issues |
 | Donation | Ko-fi, https://ko-fi.com/dyre_janelle (the project's Donation field) |
 
 ## Summary
@@ -93,5 +93,5 @@ Let me know what you think!
 
 Dyre's AddOns are free. If you enjoy them, you can support them on Ko-fi: https://ko-fi.com/dyre_janelle
 
-Source and issues (MIT): https://github.com/jbedworth/DyresCombatTools
+Source and issues (MIT): https://github.com/Dyres-Addons/DyresCombatTools
 ```
