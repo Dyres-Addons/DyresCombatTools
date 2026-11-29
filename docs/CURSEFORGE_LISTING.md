@@ -34,7 +34,7 @@ file is under CurseForge's 2 MB limit.
 
 | File | Title | Caption |
 | --- | --- | --- |
-| artwork/screenshots/tank-threat.png | Threat, tank view | Tanking a pack, every nameplate shows a green shield and your threat on that mob, so you see at a glance that you hold them all. The swing timer under you shows your next swing and that you're in melee range. |
+| artwork/screenshots/tank-threat.png | Threat, tank view | Tanking a pack, every nameplate shows a green shield and your threat on that mob, so you see at a glance that you hold them all. The swing timer under you shows your next swing and that you're in melee range. You get a warning when you lose aggro. |
 | artwork/screenshots/pet-taunt-warning.jpg | Pet taunt warning | In a group where you aren't the tank, a message tells you your pet's taunt is on autocast, so your pet doesn't pull mobs off the tank. |
 
 ## Description
