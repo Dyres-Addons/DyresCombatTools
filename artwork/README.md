@@ -40,6 +40,25 @@ titles and captions are in docs/CURSEFORGE_LISTING.md).
   ranged bar in its red hold-still zone, and the DPS-view threat label (green
   swords, 45%) by the target frame and its nameplate. A JPEG (quality 92),
   since the PNG was 3.4 MB.
+- `screenshots/range-states.png` (2026-11-29, DCT-4; in the listing): a 2 x 2
+  composite of the range box, cropped from the four shots below: TOO FAR,
+  RANGE, DEAD ZONE, MELEE. Made by
+  `src/screenshots/shotlists/dct-range-composite.ps1` from the original PNGs.
+  The four shots below stay in the folder, not in the listing.
+- `screenshots/range-too-far.jpg` (2026-11-29, DCT-4 extra): the same Hunter
+  targeting a Grizzled Thistle Bear at full health, out of range: the red box
+  says TOO FAR over the ranged bar. A JPEG (quality 92), since the PNG was
+  3.1 MB.
+- `screenshots/range-in-range.jpg` (2026-11-29, DCT-4 extra): the same bear,
+  now in range: the green box says RANGE. RestedXP's step text shows at the
+  top (not ours). A JPEG (quality 92), since the PNG was 3.5 MB.
+- `screenshots/range-dead-zone.jpg` (2026-11-29, DCT-4 extra): the bear on the
+  pet, right in front of the Hunter: the red box says DEAD ZONE. A JPEG
+  (quality 92), since the PNG was 3.2 MB.
+- `screenshots/range-melee.jpg` (2026-11-29, DCT-4 extra): a Blackwood Ursa
+  on the Hunter in melee: the green box says MELEE, with a Ranged and a Main
+  hand bar, and the DPS-view threat label is red swords at 100%. A JPEG
+  (quality 92), since the PNG was 2.6 MB.
 - `screenshots/tank-bar-column.png` (2026-11-29, DCT-5): the tank bar as a
   column in unlock mode: the grid, the red center line, the "DCT: Tank
   buttons" label, and the Toolkit's flip button (the turn arrow) at the top
