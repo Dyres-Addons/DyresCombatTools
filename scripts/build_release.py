@@ -23,7 +23,7 @@ ADDON = "DyresCombatTools"
 RUNTIME_FILES = ("Core.lua", "Tank.lua", "Threat.lua", "PetTaunt.lua", "TankButtons.lua", "Pull.lua",
                  "TankProbe.lua", "GroupSettings.lua", "Swing.lua")
 # No Bindings.xml: Dyre's Toolkit defines the tank buttons' key bindings for
-# good (John, 2026-11-26); a second file with the same names warns at load.
+# good (Dyre, 2026-11-26); a second file with the same names warns at load.
 TEXT_FILES = (ADDON + ".toc",) + RUNTIME_FILES + ("LICENSE",)
 # Runtime textures shipped in the package: the threat label's tinted icons, a
 # fill and an outline each (made by Dyre's Toolkit's scripts/make_icons.py,

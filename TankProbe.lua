@@ -293,10 +293,10 @@ function DTT.ReportDebug()
     end
 end
 
--- Taunt probe (`/dct debug_taunts`; John, 2026-11-12: "Can we announce with
+-- Taunt probe (`/dct debug_taunts`; Dyre, 2026-11-12: "Can we announce with
 -- either an emote or in party chat when someone other than the tank taunts,
 -- growls, pops Righteous Fury, etc.?" ... "Yes, probe first, then build
--- it."). The announcement is not built: it waits for John's probe output.
+-- it."). The announcement is not built: it waits for Dyre's probe output.
 -- Unknown: whether party members' and party pets' UNIT_SPELLCAST_SUCCEEDED
 -- arguments (unit, castGUID, spellID) read in combat on Forever, or are
 -- secret. Your own ("player", "pet") are counted the same way, as a control.
@@ -518,7 +518,7 @@ function DTT.TauntProbeSummary()
     return events .. " casts seen, " .. matches .. " watched; /dct debug_taunts for details"
 end
 
--- DoT probe (`/dct debug_dots`; John, 2026-11-16: "so
+-- DoT probe (`/dct debug_dots`; Dyre, 2026-11-16: "so
 -- there is no way to actually know what mob was hit by a dot?" ... "yes,
 -- build the probe"). The DoT tracker learns the mob of a cast only from its
 -- name (UNIT_SPELLCAST_SENT), so a mob with your target's name can get your

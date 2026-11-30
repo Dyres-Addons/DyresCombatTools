@@ -164,7 +164,7 @@ function ns.SetSnapToGrid(snap)
     ns.db.snapToGrid = snap == true
 end
 
--- The welcome line at login (2.14.0; John, 2026-11-23: "toggle off our
+-- The welcome line at login (2.14.0; Dyre, 2026-11-23: "toggle off our
 -- welcome messages unless there is an error/problem"). One account-wide
 -- switch for every Dyre's AddOn. An AddOn asks before it prints its
 -- title-and-version line (and any "ready" line); it always prints errors

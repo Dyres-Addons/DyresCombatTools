@@ -7,7 +7,7 @@ Warcraft: Forever and Classic Era AddOn: threat labels and sounds, pull bars,
 the Pet Taunt warning, the tank button bar (marks, pings, pull), the pull
 countdown, and the swing timer with its range box. These were part of Dyre's
 Toolkit from 2.9.0 to 2.15.x. CurseForge comments on Mage Tools Forever
-(2026-11-26) said the Toolkit added too many warnings and sounds; John
+(2026-11-26) said the Toolkit added too many warnings and sounds; Dyre
 decided (2026-11-26) that they move to their own AddOn, so the Toolkit is a
 quiet shared library again. CurseForge project ID 1833655
 (dyres-threat-and-combat-tools). Keep this feature set; do not add
@@ -17,11 +17,11 @@ Naming: the apostrophe is only in the title; the folder, TOC, repository,
 saved variables, and globals use `DyresCombatTools`. Chat prefix `DCT: `.
 Listings say plainly that it is for WoW: Forever.
 
-### Approved design (John, 2026-11-26)
+### Approved design (Dyre, 2026-11-26)
 
 - On for everyone who installs it; every part keeps its own switch (the
   section "Enable" checkboxes). The swing timer's Show is "In combat" by
-  default in DCT (John, 2026-11-26: "if a user installs this new addon, the
+  default in DCT (Dyre, 2026-11-26: "if a user installs this new addon, the
   swing-timer should default to on. Off by default is a stop-gap for the
   current toolkit's behavior, not this addon's."). Toolkit 2.15.1's Off
   default is not copied (below).
@@ -31,13 +31,13 @@ Listings say plainly that it is for WoW: Forever.
   `ns.InFamily`), `## SavedVariablesPerCharacter: DyresCombatToolsCharDB`.
   CurseForge relations: dyres-toolkit required, dyres-sounds optional
   (scripts/publish_curseforge.py `RELATIONS`).
-- Key bindings (John, 2026-11-26, "B now, service later"): DCT ships NO
+- Key bindings (Dyre, 2026-11-26, "B now, service later"): DCT ships NO
   Bindings.xml and writes no `BINDING_` global. Dyre's Toolkit keeps its
   Bindings.xml for good (`CLICK DyresToolkit<Name>:LeftButton` names,
   header `DYRESTOOLKIT`; eight from 2.16.0, nine in 2.9-2.15), and from
   2.16.0 its Bindings.lua sets the header text "Dyre's Threat and Combat
   Tools" and the eight labels. Found in
-  John's client with Toolkit 2.15.1 and a DCT build that had its own
+  Dyre's client with Toolkit 2.15.1 and a DCT build that had its own
   Bindings.xml: nine LUA_WARNING lines at each load, "Binding CLICK
   DyresToolkitSkull:LeftButton was attempted to be loaded more than once".
   DCT keeps the button names the bindings click, exactly:
@@ -45,7 +45,7 @@ Listings say plainly that it is for WoW: Forever.
   DyresToolkitMarkPing, DyresToolkitPingAttack, DyresToolkitPingWarning,
   DyresToolkitPingAssist, DyresToolkitPingOnmyway, DyresToolkitPull
   (TankButtons.lua `PREFIX`).
-- Skull (John, 2026-11-26: "The skull keybind should skull my
+- Skull (Dyre, 2026-11-26: "The skull keybind should skull my
   mouseover,harm,nodead or harm,nodead target (like the ones below it)
   instead of two different keybinds"): Skull marks the mob under the mouse,
   else the target (`MarkLine(NEXT_UNITS, SKULL)`, Next marker's order); a
@@ -121,10 +121,10 @@ DCT; where they name `DyresToolkitCharDB` or `/dyre` words for these
 features, read `DyresCombatToolsCharDB` and `/dct`. The decisions and
 in-client findings in them still hold.
 
-### Group warnings and tank tools (2.9.0; John, 2026-11-10)
+### Group warnings and tank tools (2.9.0; Dyre, 2026-11-10)
 
 Dyre's Tank Tools (src/DyresTankTools, never released) moved here whole
-(John: "The DTT "tank only" parts also move into DT"), and Dyre's Buff
+(Dyre: "The DTT "tank only" parts also move into DT"), and Dyre's Buff
 Reminders' Pet Taunt warning with it, so they are "universally available"
 for tanks and non-tanks alike. Files: Tank.lua (the shared table `ns.tank`,
 per-character settings, commands, API checks, owners, startup), Threat.lua,
@@ -135,15 +135,15 @@ PLAYER_LOGIN calls `ns.InitializeTank` after the toolkit's own settings.
 - Settings: `DyresToolkitCharDB` (`## SavedVariablesPerCharacter`; a tank
   and a DPS character want different views), repaired at login
   (`ns.tank.SanitizeDB`). All warnings on by default but solo sounds, each with a switch
-  (John: "Warnings on by default, but a user can toggle them off"). Five
-  sections on the toolkit's own page (John, 2026-11-12: "Group warnings has
+  (Dyre: "Warnings on by default, but a user can toggle them off"). Five
+  sections on the toolkit's own page (Dyre, 2026-11-12: "Group warnings has
   everything all mixed up; a kitchen sink of settings."): "Threat
   Indicators: Nameplates" (the threat view first, it sets every label and
   sound), "Threat Indicators: Target Frame", "Threat Indicators: Sounds"
   (red, losing, solo), "Group Warnings" (pull bars, the countdown and its
   sounds and sliders, the Pet Taunt warning), and "Tank Tools"; tests check
   the order (`ns.HomeCategory`). Each section starts with an "Enable"
-  checkbox, on by default (unreleased; John, 2026-11-15: "Each of the
+  checkbox, on by default (unreleased; Dyre, 2026-11-15: "Each of the
   non-core (core is the first group of options, positioning, grid, etc.)
   features of DT need an individual off/on toggle. E.g. first option under
   'Threat Indicators: Nameplates' should be an enable check-box, on by
@@ -151,7 +151,7 @@ PLAYER_LOGIN calls `ns.InitializeTank` after the toolkit's own settings.
   Nameplates and Target Frame are the old `plateThreat` and `targetThreat`
   switches, renamed "Enable" and moved first (the threat view moved under
   Nameplates' Enable; it still sets every label and sound; "Threat on
-  Target Frame", John's 2026-11-12 name, is now the section heading's).
+  Target Frame", Dyre's 2026-11-12 name, is now the section heading's).
   New: `threatSounds` (Threat.lua `Sound`, counted `off`), `groupWarnings`
   (pull bars, `PullDisplayWanted`, `PetTauntText`; each feature's own switch
   keeps its value), `tankTools` (`BarShown` false, also unlocked; the key
@@ -159,7 +159,7 @@ PLAYER_LOGIN calls `ns.InitializeTank` after the toolkit's own settings.
   no switch. The core settings above (unlocked, grid, snap, minimap) have
   none. The pull slider has the number at its right and the
   gold default mark (`ns.AddDefaultTick`), as every toolkit slider must.
-- Tank bar layout (1.1.0; John, 2026-11-27, Toolkit 2.18.0's button bars,
+- Tank bar layout (1.1.0; Dyre, 2026-11-27, Toolkit 2.18.0's button bars,
   after a CurseForge player asked MTF for vertical bars): with
   `DyresToolkit.BAR_LAYOUT_VERSION` 1 (`DTT.HasBarLayout`, a feature test),
   TankButtons.lua `LayOut` hands the shown buttons to
@@ -170,7 +170,7 @@ PLAYER_LOGIN calls `ns.InitializeTank` after the toolkit's own settings.
   after "Tank button bar", greyed while Tank Tools' Enable is off (`modify`,
   `watch = {"DYRE_TANK_TOOLS"}`). An older Toolkit: no row, and the old row
   layout (each button LEFT on the bar). The minimum Toolkit stays 2.16.0.
-- Tank bar (`barMode`: "auto" default, "always", "never"; John, 2026-11-11:
+- Tank bar (`barMode`: "auto" default, "always", "never"; Dyre, 2026-11-11:
   "the Tank Bar should show [if] a) Group Role is Tank, b) Warrior Defensive
   Stance, Druid Bear Form, Paladin with Righteous Fury enabled"). Auto is
   Threat.lua's `TankBarWanted`, which is `DTT.TankReasons` (the one rule the
@@ -183,7 +183,7 @@ PLAYER_LOGIN calls `ns.InitializeTank` after the toolkit's own settings.
   of combat. No state driver: no macro condition covers the role or
   Righteous Fury. A secret answer keeps the bar as it is. Unlocked frames
   show the bar in every mode, to move it. Key bindings work with it hidden.
-  Auto is sticky (John, 2026-11-11: "sticky auto with a 30 second delay", so
+  Auto is sticky (Dyre, 2026-11-11: "sticky auto with a 30 second delay", so
   stance dancing does not make it flicker): it shows at once, and hides only
   after 30 continuous seconds out of combat with no reason to show. One
   one-shot `C_Timer.NewTimer` (the handle kept; no ticker, no OnUpdate)
@@ -201,7 +201,7 @@ PLAYER_LOGIN calls `ns.InitializeTank` after the toolkit's own settings.
 - Threat labels (Threat.lua's head has the rules): a shield (tank view) or
   crossed swords (DPS/healer view) and the scaled percent beside nameplate
   bars (right by default; left, above, below) and above the target bar.
-  Auto, Tank, or DPS/Healer. Auto is exactly the tank bar's rule (John,
+  Auto, Tank, or DPS/Healer. Auto is exactly the tank bar's rule (Dyre,
   2026-11-11: "Threat label rules should be exactly the same as Tank bar
   rules. Druid in Bear, Paladin with Righteous Fury up, Warrior in Defensive
   Stance or anyone designated Group Tank or Raid Main Tank get the bar and
@@ -211,12 +211,12 @@ PLAYER_LOGIN calls `ns.InitializeTank` after the toolkit's own settings.
   the bar and the view both call it, so they cannot drift apart. No talent,
   pet, or solo rules (removed: Protection talents, the Warlock and Hunter
   pet rules, and "solo without a pet"). Never read talents to decide a role
-  (John, 2026-11-11: "Drop any attempt to look at talent builds to
+  (Dyre, 2026-11-11: "Drop any attempt to look at talent builds to
   determine, that was wrong. Especially given the new tendency towards
   hybrid builds that mix Arms, Prot and Fury."): no GetTalentTabInfo and no
   talent events; a hybrid Warrior is a tank in Defensive Stance and not in
   Battle Stance. The tests keep a talents mock only to prove talents have
-  no effect. Warlocks and Hunters have the DPS view for now (John,
+  no effect. Warlocks and Hunters have the DPS view for now (Dyre,
   2026-11-11: "I'd actually be ok if we just treated Hunters and Warlocks
   like DPS and played with it that way for a while, and build drain-tank
   support later, too."). Later, not built: solo only, a Warlock with the
@@ -229,15 +229,15 @@ PLAYER_LOGIN calls `ns.InitializeTank` after the toolkit's own settings.
   the label state silently (the sounds bullet). Events: the form, roster,
   role, and world events, and UNIT_AURA on "player" for a Paladin (a
   refresh only when the view changes). Only the Righteous Fury read is
-  held; form and stance answers apply at once, in combat too (John's Druid
+  held; form and stance answers apply at once, in combat too (Dyre's Druid
   test, 2026-11-11: Bear Form in and out in combat gave green and red at
   once; GetShapeshiftFormID and GetShapeshiftFormInfo are not hidden in
   combat). The aura API hides an aura in combat and gives a plain nil, not
-  a secret: Dyre's Buff Reminders' Druid probe in John's client
+  a secret: Dyre's Buff Reminders' Druid probe in Dyre's client
   (DyresBuffReminders TESTING.md:63-68: out of combat
   GetPlayerAuraBySpellID found Mark of the Wild and Thorns and
   `C_Secrets.ShouldSpellAuraBeSecret` said false; at the first UNIT_AURA in
-  combat both read "present=no secret=true"), and John's Paladin test
+  combat both read "present=no secret=true"), and Dyre's Paladin test
   (Forever 1.60.1 70888, 2026-11-11: Righteous Fury up the whole fight,
   green turned red at 100% after a few swings; UNIT_AURA=46, red view=6).
   So a nil aura read means (Threat.lua HasAura, NotFound): with
@@ -262,7 +262,7 @@ PLAYER_LOGIN calls `ns.InitializeTank` after the toolkit's own settings.
   early yellow when another member or pet is at 80% of the pull point;
   blue when another tank holds the mob. Red (LOST) is status 0 only: the
   mob is not on you and someone else has more threat. Status 1 (not on you
-  yet, nobody has more) is yellow PULLING, never a sound (John, 2026-11-25:
+  yet, nobody has more) is yellow PULLING, never a sound (Dyre, 2026-11-25:
   the siren played on almost every pull as a Protection Warrior, while the
   pack turned; "For tanks, can't we just siren if someone else is higher
   than me on the threat table?"). `/dct debug_threat` lists the last 10 red
@@ -270,7 +270,7 @@ PLAYER_LOGIN calls `ns.InitializeTank` after the toolkit's own settings.
   label, status, word, sound decision). A sound when a label turns red
   (`redSound`, default Dyre's Sounds' Bell buzz, else the raid warning;
   below), at most once in 2 seconds, never for a secret status.
-- The sounds come from a change of state, not from an event (John,
+- The sounds come from a change of state, not from an event (Dyre,
   2026-11-11: the red sound "fires only about 10% of the time, randomly";
   found: only a threat event could play it, but every update noted the
   color, so when PLAYER_REGEN_DISABLED or a target, form, or roster event
@@ -278,7 +278,7 @@ PLAYER_LOGIN calls `ns.InitializeTank` after the toolkit's own settings.
   then saw it already red). Now a label that turns red plays it on any
   update, while audible: a threat event, PLAYER_REGEN_DISABLED, or in
   combat (InCombatLockdown or UnitAffectingCombat). A first reading plays
-  too (John, 2026-11-11, after "seen=8 played=4 ... first=5": "If a mob
+  too (Dyre, 2026-11-11, after "seen=8 played=4 ... first=5": "If a mob
   attacks me, and threat turns red, I should still hear the chime that I
   got aggro, right?"): a new plate token shown already red, a target change
   onto a mob on you. Two cases stay silent: red after a view change (a form
@@ -300,16 +300,16 @@ PLAYER_LOGIN calls `ns.InitializeTank` after the toolkit's own settings.
   AutoRole calls `DTT.TankReasons`: a Druid in Bear Form, a Paladin with
   Righteous Fury, or a Warrior in Defensive Stance has the tank view, where
   red means a mob left you; otherwise the DPS view, where red means a mob is
-  on you): a link John saw between the bar and the sound is the view, not
+  on you): a link Dyre saw between the bar and the sound is the view, not
   the bar.
-- DPS orange (John, 2026-11-13: "Can we make it symmetrical for DPS?
+- DPS orange (Dyre, 2026-11-13: "Can we make it symmetrical for DPS?
   Green, on threat table, but not 1st or 2nd. Orange, in danger of pulling
   aggro, Red, you pulled aggro. And play the same sounds?"): the DPS view's
   status 1 (more threat than the tank, no aggro) is orange (was yellow) and
   shows the percent, on every plate (the status reads). On a readable
   percent (the target token and the plate of your target), status 0 at
   EARLY_WARNING (80) or more of the pull point is yellow (`VIEWS.dps.early`;
-  John, 2026-11-13: "An early yellow for DPS would be nice (no sound, just
+  Dyre, 2026-11-13: "An early yellow for DPS would be nice (no sound, just
   flip it yellow when they get above 80%)"; "A DPS targeting the wrong mob
   will see this on their target and know to back off"); a secret percent
   is not compared, so other plates skip it. "Not 1st or
@@ -321,9 +321,9 @@ PLAYER_LOGIN calls `ns.InitializeTank` after the toolkit's own settings.
   silent (`first`), and the same mob already orange on the other label is
   counted `same` (Threat.lua `SameMob`). Red is unchanged. A view change,
   a plate removed or added, or a label hidden clears `orange`.
-- Warning sounds (John, 2026-11-11: "The sound for "turning red" needs to
+- Warning sounds (Dyre, 2026-11-11: "The sound for "turning red" needs to
   be configurable."): "Alert sound (red)" (`redSound`) and "Warning sound (orange)"
-  (`losingSound`; it plays at LOSING, orange on a plate; John, 2026-11-13:
+  (`losingSound`; it plays at LOSING, orange on a plate; Dyre, 2026-11-13:
   "Use "(orange)" ... Orange is more clear"; it plays at the DPS view's
   orange too) are dropdowns over one list,
   Tank.lua's `DTT.SOUNDS`: None, Raid warning (RAID_WARNING 8959, red's game
@@ -341,7 +341,7 @@ PLAYER_LOGIN calls `ns.InitializeTank` after the toolkit's own settings.
   key, which is dropped); a string that is not key-shaped (`[%w_]`, at
   most 64) is the default. These eight and None are the "Game Warnings"
   group.
-- Threat sounds when solo (`soloSounds`, checkbox, off by default; John,
+- Threat sounds when solo (`soloSounds`, checkbox, off by default; Dyre,
   2026-11-12: "super useful in groups, but can get tiresome when solo
   grinding hearing it on every pull"; "Change it to default off. Most
   people, when solo, will not want the sound."; the one warning that is off
@@ -349,7 +349,7 @@ PLAYER_LOGIN calls `ns.InitializeTank` after the toolkit's own settings.
   only while `IsInGroup()` reads true (Threat.lua `Sound`; a secret answer
   counts as solo). The labels still change color. Counted as `solo` in
   `/dct debug_threat`. Read at each sound, so a change needs no refresh.
-- Dyre's Sounds in the warning sounds (John, 2026-11-11: "Keep the sounds
+- Dyre's Sounds in the warning sounds (Dyre, 2026-11-11: "Keep the sounds
   you found in-game in the "Game Warnings" group, but add all the Dyre's
   Sounds as options."): when `DyresSounds.RequireContract(1)` gives its
   interface with Groups, List, Play, Playable, Resolve, Label, and Parts
@@ -370,7 +370,7 @@ PLAYER_LOGIN calls `ns.InitializeTank` after the toolkit's own settings.
   the default as chosen (`EffectiveSound`), and the default game sound
   plays until it is back. No file of Dyre's Sounds is copied or named
   here.
-- Default warning sounds (John, 2026-11-11, from his settings: "set these
+- Default warning sounds (Dyre, 2026-11-11, from his settings: "set these
   as the defaults, I like them fairly well"): `DEFAULT_RED_SOUND`
   "alertbellbuzz" ("Dyre's Alerts: Bell buzz") and `DEFAULT_LOSING_SOUND`
   "alertshake" ("Dyre's Alerts: Cartoon shake"), keys of Dyre's Sounds
@@ -391,11 +391,11 @@ PLAYER_LOGIN calls `ns.InitializeTank` after the toolkit's own settings.
   "questFailed", pull "countdownTick" and "countdownGo") moved to nil once
   (a player who chose the raid warning in a test build gets the new
   default; the lead asked for this move). Other choices stay.
-- Label offsets (John, 2026-11-11: "Can we have an adjustable "Gap
+- Label offsets (Dyre, 2026-11-11: "Can we have an adjustable "Gap
   Distance" slider (minimum) or vertical/horizontal adjustments for the
   Threat indicators?"): `plateX`/`plateY` (nameplate labels) and
   `targetX`/`targetY` (the target label), whole pixels -50 to 50, each
-  with its own default in `DTT.LABEL_DEFAULTS` (plateX -20 since John,
+  with its own default in `DTT.LABEL_DEFAULTS` (plateX -20 since Dyre,
   2026-11-27: "-20px then, it looks good where it is"; the others 0), repaired to it (`SanitizeOffset(value,
   default)`). A saved value stays: SanitizeDB writes every value, so a save
   from before cannot tell a choice from the old default, and only a missing
@@ -405,18 +405,18 @@ PLAYER_LOGIN calls `ns.InitializeTank` after the toolkit's own settings.
   mark (GroupSettings.lua `Slider`, which the pull slider uses too). A move
   re-places every label at once (`RefreshThreat`), also in combat: labels
   are plain frames.
-- Label size (John, 2026-11-13: "make the size of the threat indicator
+- Label size (Dyre, 2026-11-13: "make the size of the threat indicator
   scale up or down, up to 100% (2x) it's default size"): `plateScale` and
   `targetScale`, whole percent 50 to 200, default 100
   (`DTT.LABEL_DEFAULTS`, `SanitizeScale(value, default)`; "down" to half is
-  our choice). The nameplate label's base is twice the old size (John,
+  our choice). The nameplate label's base is twice the old size (Dyre,
   2026-11-27: "The size it is now (200% bigger than the original) becomes
   100%, slider stays the same, just the origin moves."): Threat.lua passes
   `plateScale * DTT.PLATE_BASE_SCALE` (2) to `Place`; the target label
   keeps its base. A save before `scaleSaves` 1 (`DTT.SCALE_SAVES`) is moved
   once in SanitizeDB (`PlateScale`): exactly 100, the old default, stays 100
   (the new, bigger look); any other value is halved, rounded, and clamped to
-  50 to 200 (the same look; John's 200 becomes 100). This covers the
+  50 to 200 (the same look; Dyre's 200 becomes 100). This covers the
   one-time Toolkit copy and old profiles too; a new profile carries the
   marker. a slider each ("N%", the gold mark) under
   its section's offsets. Threat.lua `Place` calls `SetScale` on the label
@@ -429,7 +429,7 @@ PLAYER_LOGIN calls `ns.InitializeTank` after the toolkit's own settings.
   shows in white through `SetFormattedText` (`AllowedWhenTainted`);
   `ColorCurve:Evaluate` is `AllowedWhenUntainted`. The icon's shape comes
   from the view, never from a threat value.
-- Tinted icons (John, 2026-11-11: "can we make the shield/swords icon
+- Tinted icons (Dyre, 2026-11-11: "can we make the shield/swords icon
   itself use the color scheme - I realize this means custom images, I'm ok
   with that as long as they are attractive."): Textures/ShieldFill.tga and
   SwordsFill.tga (white to grey, shaded top to bottom, a lit bevel) are
@@ -442,7 +442,7 @@ PLAYER_LOGIN calls `ns.InitializeTank` after the toolkit's own settings.
   4x4 supersampling; `--preview DIR` writes PNG sheets of all six colors);
   tests/test_icons.py checks them and that the committed files are its
   output. ICON_SIZE stays 14.
-- What Forever reads in combat (John's `/dct debug_threat`, 1.60.1 build
+- What Forever reads in combat (Dyre's `/dct debug_threat`, 1.60.1 build
   70888, open world, 2026-11-11): on the "target" token every
   `UnitDetailedThreatSituation` value reads; on a "nameplateN" token every
   one is secret, but `UnitThreatSituation("player", plate)` reads. So the
@@ -457,7 +457,7 @@ PLAYER_LOGIN calls `ns.InitializeTank` after the toolkit's own settings.
   values on a plate token count as unknown); the target label keeps them.
   Whether party members' values on the "target" token read is not yet seen
   in client. A dungeon may hide more (TESTING.md).
-- Losing a mob (John, 2026-11-11: "To effectively tank, I need a visible
+- Losing a mob (Dyre, 2026-11-11: "To effectively tank, I need a visible
   clue that threat is getting low on a mob -- before the visual clue of it
   turning and beating the healer down."; "Yes, all three, go ahead."): on a
   nameplate in the tank view, status 2 shows the word LOSING in orange (the
@@ -492,7 +492,7 @@ PLAYER_LOGIN calls `ns.InitializeTank` after the toolkit's own settings.
   (`DTT.PetTauntWords`), with the class's taunts (`DTT.PET_TAUNT_SAMPLES`:
   Hunter Growl; Warlock Torment and Suffering) named by the client
   (`C_Spell.GetSpellName`, else GetSpellInfo; a secret or missing name
-  gives the plain English one). 1.0.1 (John, 2026-11-27, "Yes, fix it"): a
+  gives the plain English one). 1.0.1 (Dyre, 2026-11-27, "Yes, fix it"): a
   Warlock's sample said Growl.
 - Marking: AddOn code never calls `SetRaidTarget` (`HasRestrictions`; in
   combat the game blocks it with a popup). Markers come only from the
@@ -503,7 +503,7 @@ PLAYER_LOGIN calls `ns.InitializeTank` after the toolkit's own settings.
   MTF's Polymorph).
 - Pings only from the game's `/ping` in macro text (`C_PingSecure` is
   secure only). Without `SLASH_PING1` (Classic Era) no ping buttons.
-- Pull (John, 2026-11-11: "check that [the in-game pull timer] before
+- Pull (Dyre, 2026-11-11: "check that [the in-game pull timer] before
   falling back to nothing"): Deadly Boss Mods (`/dbm pull N`), then BigWigs
   (`/pull N`), else the game's `C_PartyInfo.DoCountdown(N) -> success` (both
   clients: PartyInfoDocumentation.lua, Forever 70888 155-170 with
@@ -511,7 +511,7 @@ PLAYER_LOGIN calls `ns.InitializeTank` after the toolkit's own settings.
   HasRestrictions). Every member gets START_PLAYER_COUNTDOWN and sees the
   game's countdown with no AddOn. A false return (refused; who may call it
   is not in the UI source: `/countdown` has no leader check, the raid
-  manager's button shows only for leader or assist; John recalls leader
+  manager's button shows only for leader or assist; Dyre recalls leader
   only), or a client without that event, also sends the toolkit's own
   message and shows it here, with a chat line on a refusal. Without
   DoCountdown: the toolkit's message alone. `/dct pull 0` cancels in each
@@ -531,7 +531,7 @@ PLAYER_LOGIN calls `ns.InitializeTank` after the toolkit's own settings.
   (if the game allows the call) but not DBM users; faking a rank is not
   possible and not tried.
 - The pull countdown display (Pull.lua; Owners kind "tank:pullDisplay";
-  John: "our own pull timer indicator ... for both tank and party
+  Dyre: "our own pull timer indicator ... for both tank and party
   members"; round 9: "If we're going to have our own pull experience, it
   should be really good. Otherwise, don't bother."). A widget "Pull
   countdown" (`pullTimer` store; scale and opacity sliders through
@@ -576,7 +576,7 @@ PLAYER_LOGIN calls `ns.InitializeTank` after the toolkit's own settings.
     over 300 s is ignored. Code runs once a second: one `C_Timer.NewTimer`
     at a time (the handle kept), never OnUpdate or a ticker; the motion is
     AnimationGroups.
-  - The design rule for the pull display (John, 2026-11-11): "We sit
+  - The design rule for the pull display (Dyre, 2026-11-11): "We sit
     between other addons and the default experience, only." Never
     override, hook, hide, or change another AddOn's display or settings
     (its frames, its functions, its saved options). The toolkit replaces
@@ -591,7 +591,7 @@ PLAYER_LOGIN calls `ns.InitializeTank` after the toolkit's own settings.
     not show Pull/Break Timer bar" is on (`DBM.Options.DontShowPT2`,
     DBM-Core/modules/objects/CoreOptions.lua 418 at e903df81; /dbm > Global
     Disables & Filters > Disable DBM Features). With it on (and no
-    BigWigs), DBM is not "the" pull timer (John: "If DBM is installed and
+    BigWigs), DBM is not "the" pull timer (Dyre: "If DBM is installed and
     configured to be "the" pull timer, let it."), so Dyre's shows and takes
     the game's countdown (DBM draws no center numbers of its own and never
     touches TimerTracker). `DBM.Options` is read with rawget, fresh each
@@ -604,11 +604,11 @@ PLAYER_LOGIN calls `ns.InitializeTank` after the toolkit's own settings.
     DontPlayPTCountdown option is noted in its own code as not working
     (PBC.lua 11). Research: shared notes
     toolkit-2.9.0-bossmod-pull-settings.md. Off: never. Older saves: "auto"
-    and "always" are on, "never" off ("Always" is gone: John, "DBM/Bigwigs
+    and "always" are on, "never" off ("Always" is gone: Dyre, "DBM/Bigwigs
     ... results in two timers at once"). Its tooltip: a Sending part, an On
     screen part, one line on DBM's two options with the menu path, and one
     line that BigWigs always shows its own pull bar.
-  - In place of the game's own countdown (John: "Yes, send it"): while it
+  - In place of the game's own countdown (Dyre: "Yes, send it"): while it
     shows (no boss mod showing a pull), the toolkit unregisters
     START_PLAYER_COUNTDOWN and CANCEL_PLAYER_COUNTDOWN from TimerTracker,
     as BigWigs does (Loader.lua 1232-1233 at dccbd7b8, at its load). Only
@@ -634,7 +634,7 @@ PLAYER_LOGIN calls `ns.InitializeTank` after the toolkit's own settings.
   (UI_COUNTDOWN_TIMER and friends) are not in its SoundKitConstants, so
   they are nil there; the big-number tick falls back to
   UI_BATTLEGROUND_COUNTDOWN_TIMER (lines 325-329).
-- Group boss mods, heard only (John, 2026-11-11: "build the version list
+- Group boss mods, heard only (Dyre, 2026-11-11: "build the version list
   too"): `/dct debug` lists each other group member and what was heard from
   it. The toolkit sends nothing for it (no hello, no reply). DBM's "D5"
   V (`<Name-Realm>\t<protocol>\tV\t<revision>\t<release>\t<display>...`,
@@ -656,12 +656,12 @@ PLAYER_LOGIN calls `ns.InitializeTank` after the toolkit's own settings.
   queue). Buttons and bindings are named `DyresToolkit<Name>`.
 - Commands: `/dyre pull [seconds]`, `/dyre tank_reset`, `/dyre tank_debug`,
   `/dyre debug_threat`, `/dyre debug_taunts`, `/dyre debug_dots` (the same
-  names as `/dtt`, John, 2026-11-16: "if we're going to expose the same
+  names as `/dtt`, Dyre, 2026-11-16: "if we're going to expose the same
   command through /dyre, it would be better to have the same name"; `/dyre
   debug` is the toolkit's, so tank_debug and tank_reset stay; 2.9.0's
   `threat_debug` and `taunt_debug` still work, not listed) (Core asks
   `ns.HandleTankCommand` first); the Toolkit's `/dtt` and `/tanktools`
-  kept Dyre's Tank Tools' words. In DCT the one command is `/dct` (John,
+  kept Dyre's Tank Tools' words. In DCT the one command is `/dct` (Dyre,
   2026-11-26: "We never shipped Dyre's Tank Tools, we baked it into Dyre's
   Tools (/dyre); and now we decided to "brand" it "Dyre's Threat and Combat
   Tools" (DCT) - so no user will ever recognize dtt. Use /dct consistently
@@ -669,7 +669,7 @@ PLAYER_LOGIN calls `ns.InitializeTank` after the toolkit's own settings.
   `DYRESCOMBATTOOLS` (`/dct pull 10`, `/dct reset`, `/dct debug`,
   `/dct debug_threat`, `/dct debug_taunts`; `/dct` alone opens the
   settings). The login is quiet; a command says why a feature is off.
-- Taunt probe (TankProbe.lua, end; John, 2026-11-12: "Can we announce with
+- Taunt probe (TankProbe.lua, end; Dyre, 2026-11-12: "Can we announce with
   either an emote or in party chat when someone other than the tank
   taunts, growls, pops Righteous Fury, etc.?" ... "Yes, probe first, then
   build it. The list is a good starting point, at least, if not
@@ -696,12 +696,12 @@ PLAYER_LOGIN calls `ns.InitializeTank` after the toolkit's own settings.
   your own spell IDs read in combat (DCC AGENTS.md:34, WTF
   TESTING.md:199-200). Unknown, the probe's question: whether party
   members' and party pets' arguments read in combat on Forever.
-  Later design, not built (waits for John's probe output): only the
+  Later design, not built (waits for Dyre's probe output): only the
   designated tank's toolkit announces (`GroupTank("player")`); by default
   only the tank sees it (on screen and a chat line); party chat is a
   setting, off by default; at most one announcement per player and spell
   in 10 seconds.
-- DoT probe (TankProbe.lua, end; John, 2026-11-16: "so there is no way to
+- DoT probe (TankProbe.lua, end; Dyre, 2026-11-16: "so there is no way to
   actually know what mob was hit by a dot?" ... "yes, build the probe"):
   `/dct debug_dots` (`/dyre debug_dots`, and a line in `/dct debug`). The DoT
   tracker knows a cast's mob only by name (Bug 2; now the aura confirm). After
@@ -715,14 +715,14 @@ PLAYER_LOGIN calls `ns.InitializeTank` after the toolkit's own settings.
   per unit, the delay and UnitIsUnit with target and mouseover. The last 10
   casts in session memory; nothing saved or sent; every event read in
   pcall ("errors"). Unknown, its question: whether UNIT_AURA names the mob a
-  DoT landed on, in combat on Forever. Waits for John's output.
+  DoT landed on, in combat on Forever. Waits for Dyre's output.
 - Never register `COMBAT_LOG_EVENT_UNFILTERED`. No popups in combat. No
   `OnUpdate`. Unknown events register only where `C_EventUtils.IsEventValid`
   says they exist (Era lacks some).
 
-### Swing timer and range box (2.15.0; John, 2026-11-24)
+### Swing timer and range box (2.15.0; Dyre, 2026-11-24)
 
-John asked for a Hunter range finder and swing timer, then chose the toolkit
+Dyre asked for a Hunter range finder and swing timer, then chose the toolkit
 for it, every class ("for the same reason we didn't put the tanking stuff in
 its own addon"; "with the option to create another addon down the road").
 Swing.lua; its settings are a "Swing Timer" section after Tank Tools (before
@@ -733,31 +733,31 @@ right after the saved settings load, so it works without the threat API.
 - Settings: `DyresToolkitCharDB.swing` (in the toolkit's profile part),
   repaired in place by `ns.SanitizeSwing` (called from Tank.lua's
   SanitizeDB): `show` "off" (default since 2.15.1), "combat", or "always".
-  2.15.1 (John, 2026-11-26, after CurseForge comments about noise: "turn the
+  2.15.1 (Dyre, 2026-11-26, after CurseForge comments about noise: "turn the
   Toolkit's swing timer off by default first"): a saved "combat" without
   `defaultsVersion = 2` turns "off" once, since 2.15.0 saved "combat" for
   every character. The swing timer moves to Dyre's Threat and Combat Tools
-  (DCT), where it is on by default. Before: "combat", "always", or "off" (John: "Off
+  (DCT), where it is on by default. Before: "combat", "always", or "off" (Dyre: "Off
   (never show), On In-Combat, Always show"; Off also hides it while
   unlocked, and turns every range check off), `range` (the range box, true),
   `hold` (Auto Shot's hold-still zone, true), `theme` "gold" or "tactical"
-  (John: "a wow-gold/black theme and a more tactical black/red theme"), and
-  `combatOpacity` and `idleOpacity` (10-100 on steps of 5, 100; John:
+  (Dyre: "a wow-gold/black theme and a more tactical black/red theme"), and
+  `combatOpacity` and `idleOpacity` (10-100 on steps of 5, 100; Dyre:
   "opacity settings for in and out of combat (if someone sets show
   always)"; full while unlocked; the widget has no opacity size of its own),
-  `inUse` (true; John: "hide/show the timer bars that aren't being used and
+  `inUse` (true; Dyre: "hide/show the timer bars that aren't being used and
   have the widget grow/shrink"), and `frame` (the widget's store: place,
-  scale, width). No Enable checkbox: Show's Off is the off switch (John named
+  scale, width). No Enable checkbox: Show's Off is the off switch (Dyre named
   the three choices).
 - Rows (`Swing.RowOrder`): ranged first for Hunter, Mage, Warlock, and
-  Priest (John: "melee is last-resort for them"; the class orders rows only),
+  Priest (Dyre: "melee is last-resort for them"; the class orders rows only),
   else main hand, off hand, ranged. With `inUse`, the primary row
   (`Swing.PrimaryRow`: ranged for those classes with a ranged weapon, else
   main hand) always shows; another row shows while its swing runs and
   `Swing.LINGER` (2 s) after (a one-shot timer per row shrinks the frame),
   and the main hand also while the state is MELEE. The frame keeps its top
   edge as it grows and shrinks (`SetContentSize(..., "TOP")`).
-- Events only (no polling, no OnUpdate); all checked on Forever in John's
+- Events only (no polling, no OnUpdate); all checked on Forever in Dyre's
   probes, 2026-11-24 (the shared notes' forever-hunter-probe): PLAYER_SWING
   (swingDuration, swingType 0 main hand, 1 off hand, 2 ranged) starts a bar
   through `StatusBar:SetTimerDuration` with a `C_DurationUtil.CreateDuration`
@@ -768,8 +768,8 @@ right after the saved settings load, so it works without the threat API.
   longer wanted (`Swing.SetupProbes`). `C_SwingTimer.EnableRangeCheck` and
   PLAYER_SWING_RANGE_UPDATE never turned on in client (checksRange false,
   also in combat): not used. Forever's own Edit Mode swing timer is left
-  alone (John: "it is horribly ugly so we won't touch it").
-- Checks (John: "Just follow what weaponswingtimersixfixx does for now",
+  alone (Dyre: "it is horribly ugly so we won't touch it").
+- Checks (Dyre: "Just follow what weaponswingtimersixfixx does for now",
   then "Melee spell per class"): ranged is Auto Shot when known, else the
   equipped ranged weapon's attack by item subclass (Shoot Bow 2480, Shoot Gun
   7918, Shoot Crossbow 7919, Throw 2764, wand Shoot 5019), by name (Auto Shot
@@ -782,9 +782,9 @@ right after the saved settings load, so it works without the threat API.
   state; ranged in range RANGE; melee in range MELEE; no melee check and a
   main-hand swing in the last swing time plus half a second MELEE; ranged
   out of range and near (`CheckInteractDistance(target, 3)`, about 10 yards,
-  read once per event) DEAD ZONE with a melee check, TOO CLOSE without (John:
+  read once per event) DEAD ZONE with a melee check, TOO CLOSE without (Dyre:
   "Yes, use that"; ForeverHunterDeadzone shows DEAD ZONE in melee there);
-  else TOO FAR. Wands have no dead zone (John: every ranged weapon attack
+  else TOO FAR. Wands have no dead zone (Dyre: every ranged weapon attack
   has one, wands do not). A change waits `Swing.SETTLE` (0.15 s, a one-shot
   timer) and is dropped if it changes back (Wing Clip flipped every 0.3 s on
   the melee edge in client).
@@ -796,7 +796,7 @@ right after the saved settings load, so it works without the threat API.
   first swing (until equipment changes); ranged with a ranged weapon or after
   a ranged swing. Without PLAYER_SWING (Classic Era) no rows, the range box
   only. Unlocked: a sample (all rows, RANGE).
-- Hunters (Auto Shot known; John's "Do-Not-Move" zone): the last part of
+- Hunters (Auto Shot known; Dyre's "Do-Not-Move" zone): the last part of
   each ranged swing, Auto Shot's cast, is red, and two one-shot timers set
   the label HOLD STILL, or STOP while moving (PLAYER_STARTED_MOVING,
   PLAYER_STOPPED_MOVING), then back. Its length scales with ranged haste
@@ -804,13 +804,13 @@ right after the saved settings load, so it works without the threat API.
   the swing; 0.5 s without a base speed). The base speed is the weapon
   tooltip's Speed line (`C_TooltipInfo.GetItemByID`, the game's `SPEED`
   label, a decimal point or comma), read once per item. WeaponSwingTimer
-  SixxFix's Forever finding (John: "Yes, both"); not checked in client.
+  SixxFix's Forever finding (Dyre: "Yes, both"); not checked in client.
 - A melee swing (main or off hand) restarts the ranged timer on Forever
   (WeaponSwingTimer SixxFix's finding, its grey "reset"; not checked in
   client): the ranged bar starts over from that swing with the last ranged
   length, grey (`RESET_COLOR`) until the next shot, and the hold-still
   timers start over with it.
-- Clip zones (John, 2026-11-24: "What about the aimed shot/sniper shot
+- Clip zones (Dyre, 2026-11-24: "What about the aimed shot/sniper shot
   clipping zones?", then "Build it now"; `clip`, true): on the ranged bar,
   orange from (swing - HOLD - cast time) up to the red zone, one per
   cast-time shot known (`Swing.CLIP_SPELLS`: Aimed Shot 19434, by name;
@@ -822,7 +822,7 @@ right after the saved settings load, so it works without the threat API.
   Marksmanship talent (row 7). Multi-Shot is instant on Forever (castTime 0
   in client): no zone. NOT CHECKED IN CLIENT: the rule assumes Era's
   behavior (a late cast pushes the next Auto Shot back, not a timer reset);
-  John's Hunter was level 18 (TESTING.md has the probe).
+  Dyre's Hunter was level 18 (TESTING.md has the probe).
 - `/dyre debug_swing` (APIs, settings, each check and its answer, the state,
   the weapon subclass, near) and `/dyre swing_reset`.
 - Reference AddOns, facts only (no license in either, never copy code):
@@ -847,7 +847,7 @@ right after the saved settings load, so it works without the threat API.
   frame or initializer, never write a field on a Blizzard frame, and never
   leave a function of ours on one. `hooksecurefunc` only (GroupSettings.lua
   `NestSoundMenu`).
-- Settings tooltips are one plain sentence (John, 2026-11-27: "every one
+- Settings tooltips are one plain sentence (Dyre, 2026-11-27: "every one
   of the tooltips seems to start with a good one sentence description, but
   then has nonsensical follow-on text"); tests/tank.lua checks every
   `DYRE_` setting. Details go in README and AGENTS, not the tooltip.

@@ -566,7 +566,7 @@ test("a missing file is reported as a mixed install when a command runs", functi
     contains(state.find("different versions"), "StartPull")
 end)
 
--- The taunt probe (John, 2026-11-12: "probe first, then build it").
+-- The taunt probe (Dyre, 2026-11-12: "probe first, then build it").
 local function Casts(state, kind, place)
     return state.ns.TauntProbeState().counts[kind][place]
 end
@@ -982,7 +982,7 @@ test("Classic Era without /ping hides the ping buttons", function()
     equal(forever.ns.Buttons().pingattack.shown, true)
 end)
 
--- The tank bar in Auto (John, 2026-11-11): group role Tank, Warrior
+-- The tank bar in Auto (Dyre, 2026-11-11): group role Tank, Warrior
 -- Defensive Stance, Druid Bear Form, Paladin Righteous Fury; else hidden.
 local function BarShown(state)
     return select(2, state.ns.Buttons()).shown
@@ -1168,9 +1168,9 @@ test("Always and Never force the bar; unlocked frames show it to move", function
     equal(stance.countdowns[1], 10, "the buttons still work with the bar hidden")
 end)
 
-test("the settings: John's name for the target label, and the pull slider shows its number and default", function()
+test("the settings: Dyre's name for the target label, and the pull slider shows its number and default", function()
     local state = fixture({globals = {MinimalSliderWithSteppersMixin = {Label = {Right = "RIGHT"}}}})
-    -- John, 2026-11-15: each feature section starts with "Enable"; the
+    -- Dyre, 2026-11-15: each feature section starts with "Enable"; the
     -- section heading names the Target Frame.
     equal(state.settings.DYRE_TARGET_THREAT.name, "Enable")
     local slider = state.sliders.DYRE_PULL
@@ -1263,7 +1263,7 @@ test("tank view: green on you, yellow when another has more, red when lost; the 
     state.fire("UNIT_THREAT_LIST_UPDATE", "target")
     equal(label.text.color[1], 1, "yellow")
     equal(label.text.color[2], 0.85)
-    -- Status 1: not on you, but nobody has more threat (John, 2026-11-25).
+    -- Status 1: not on you, but nobody has more threat (Dyre, 2026-11-25).
     state.threat.target = {false, 1, 80}
     state.fire("UNIT_THREAT_LIST_UPDATE", "target")
     equal(label.text.text, "PULLING", "status 1: the word, not the percent")
@@ -1285,7 +1285,7 @@ test("DPS view: green below the tank, orange above, red with aggro; crossed swor
     equal(label.text.color[2], 1, "green")
     state.threat.target = {false, 1, 99}
     state.fire("UNIT_THREAT_LIST_UPDATE", "target")
-    equal(label.text.color[2], 0.5, "orange (John, 2026-11-13)")
+    equal(label.text.color[2], 0.5, "orange (Dyre, 2026-11-13)")
     equal(label.text.text, "99%", "the percent, not a word")
     for _, status in ipairs({2, 3}) do
         state.threat.target = {true, status, 100}
@@ -1294,7 +1294,7 @@ test("DPS view: green below the tank, orange above, red with aggro; crossed swor
     end
 end)
 
--- John, 2026-11-13: "Can we make it symmetrical for DPS? Green, on threat
+-- Dyre, 2026-11-13: "Can we make it symmetrical for DPS? Green, on threat
 -- table, but not 1st or 2nd. Orange, in danger of pulling aggro, Red, you
 -- pulled aggro. And play the same sounds?"
 local function SoundCount(state, id)
@@ -1306,7 +1306,7 @@ local function SoundCount(state, id)
 end
 local function LosingCount(state) return SoundCount(state, 847) end
 
--- John, 2026-11-13: "An early yellow for DPS would be nice (no sound, just
+-- Dyre, 2026-11-13: "An early yellow for DPS would be nice (no sound, just
 -- flip it yellow when they get above 80%)."
 test("DPS view: early yellow at 80% of the pull point, below the tank, with no sound", function()
     local state = fixture({threat = {target = {false, 0, 79}}, group = {role = "DAMAGER"}})
@@ -1372,7 +1372,7 @@ test("without a percent the label shows the view's word", function()
     equal(TargetLabel(state).text.text, "HIGH")
 end)
 
--- John, 2026-11-11: "Threat label rules should be exactly the same as Tank
+-- Dyre, 2026-11-11: "Threat label rules should be exactly the same as Tank
 -- bar rules. Druid in Bear, Paladin with Righteous Fury up, Warrior in
 -- Defensive Stance or anyone designated Group Tank or Raid Main Tank get the
 -- bar and are treated like tanks for aggro indicators."
@@ -1390,7 +1390,7 @@ test("auto view: exactly the tank bar's rule", function()
     equal(View({class = "WARRIOR", form = 18}), "tank", "Defensive Stance")
     equal(View({class = "WARRIOR", form = 17}), "dps", "Battle Stance")
     equal(View({class = "WARRIOR", form = 17, talents = {5, 0, 31}}), "dps", "Protection talents in Battle Stance")
-    -- John, 2026-11-11: "Drop any attempt to look at talent builds to
+    -- Dyre, 2026-11-11: "Drop any attempt to look at talent builds to
     -- determine, that was wrong. Especially given the new tendency towards
     -- hybrid builds that mix Arms, Prot and Fury."
     equal(View({class = "WARRIOR", form = 17, talents = {20, 0, 31}}), "dps", "a hybrid Warrior in Battle Stance")
@@ -1532,7 +1532,7 @@ test("a sound plays when a mob turns red on a threat event, once, and not again 
     equal(#state.sounds, 2, "off in the settings")
 end)
 
--- The red sound from a change of state (John, 2026-11-11: it "fires only
+-- The red sound from a change of state (Dyre, 2026-11-11: it "fires only
 -- about 10% of the time, randomly").
 local function RedSounds(state)
     local count = 0
@@ -1542,7 +1542,7 @@ local function RedSounds(state)
     return count
 end
 
--- John, 2026-11-25: a siren on almost every pull as a Protection Warrior;
+-- Dyre, 2026-11-25: a siren on almost every pull as a Protection Warrior;
 -- "For tanks, can't we just siren if someone else is higher than me on the
 -- threat table?"
 test("tank view, a pull: a pack's mobs at status 1 show PULLING with no siren; status 0 sirens", function()
@@ -1639,7 +1639,7 @@ test("in combat, any update that shows the change plays it; out of combat a refr
     equal(calm.ns.soundCounts.red.calm, 1)
 end)
 
--- John, 2026-11-11: "If a mob attacks me, and threat turns red, I should
+-- Dyre, 2026-11-11: "If a mob attacks me, and threat turns red, I should
 -- still hear the chime that I got aggro, right?"
 test("a target change onto a mob on you, in combat, plays the red sound (the gap allowing)", function()
     local state = fixture({group = {role = "DAMAGER"}, threat = {target = {false, 0, 20}}})
@@ -1692,7 +1692,7 @@ test("a form change that turns a label red plays nothing (the player changed the
     equal(RedSounds(state), 1, "a real change after it plays")
 end)
 
--- John's Druid test, 2026-11-11: Bear Form in and out in combat gave green
+-- Dyre's Druid test, 2026-11-11: Bear Form in and out in combat gave green
 -- in Bear and red out of it, at once. The form API is not hidden in combat,
 -- so form and stance answers are never held.
 test("in combat a Druid leaving Bear Form gets the DPS view at once", function()
@@ -1801,7 +1801,7 @@ test("Righteous Fury read nil while ShouldSpellAuraBeSecret says false: the DPS 
     assert(line:find("calm: aura=%d+, aura secret false=%d+;"), line)
 end)
 
--- John's test, Forever 1.60.1 70888, 2026-11-11: a Paladin with Righteous
+-- Dyre's test, Forever 1.60.1 70888, 2026-11-11: a Paladin with Righteous
 -- Fury up the whole fight saw green turn red at 100% after a few swings
 -- (UNIT_AURA=46, red view=6). Without C_Secrets (Era), a nil read in
 -- combat is held: it keeps the view.
@@ -1912,9 +1912,9 @@ test("a new view is a first reading; the sound counts show in /dct debug_threat"
     assert(state.find("losing sound:"), "the losing line")
 end)
 
--- John, 2026-11-12: "super useful in groups, but can get tiresome when solo
+-- Dyre, 2026-11-12: "super useful in groups, but can get tiresome when solo
 -- grinding hearing it on every pull".
--- John, 2026-11-12: "Change it to default off. Most people, when solo, will
+-- Dyre, 2026-11-12: "Change it to default off. Most people, when solo, will
 -- not want the sound."
 test("Threat sounds when solo: off by default, no red sound out of a group, the label still red", function()
     local solo = fixture({threat = {target = {false, 0, 20}}})
@@ -1988,7 +1988,7 @@ test("a secret detailed status falls back to a readable UnitThreatSituation", fu
     equal(reading.hasPercent, nil)
 end)
 
--- John's /dct debug_threat in combat on Forever (build 70888, 2026-11-11):
+-- Dyre's /dct debug_threat in combat on Forever (build 70888, 2026-11-11):
 -- the "target" token reads; every detailed value on a "nameplateN" token is
 -- secret, but UnitThreatSituation reads there.
 local function ForeverPlate(state, unit)
@@ -2033,7 +2033,7 @@ test("the plate of your target reads the target token: a readable percent and th
     equal(label.text.secretText, true, "another target: the plate's own token")
 end)
 
--- Losing a mob and pull bars (John, 2026-11-11: "a visible clue that threat
+-- Losing a mob and pull bars (Dyre, 2026-11-11: "a visible clue that threat
 -- is getting low on a mob").
 local function Plate(state, unit, entry)
     state.plates[unit] = {bar = state.env.UIParent:CreateTexture()}
@@ -2243,8 +2243,8 @@ test("/dct debug_threat lists each party member's threat on the target and the f
     assert(solo.find("target group: no party members or pets"))
 end)
 
--- Round 6 (John, 2026-11-11): sound choices and tinted icons.
--- John, 2026-11-12: "Group warnings has everything all mixed up; a kitchen
+-- Round 6 (Dyre, 2026-11-11): sound choices and tinted icons.
+-- Dyre, 2026-11-12: "Group warnings has everything all mixed up; a kitchen
 -- sink of settings."
 test("settings page: the threat sections, then Group Warnings, then Tank Tools", function()
     local state = fixture({globals = {CreateSettingsListSectionHeaderInitializer = function(text)
@@ -2278,7 +2278,7 @@ test("settings page: the threat sections, then Group Warnings, then Tank Tools",
             or ""), nil)
 end)
 
--- John, 2026-11-15: "Each of the non-core ... features of DT need an
+-- Dyre, 2026-11-15: "Each of the non-core ... features of DT need an
 -- individual off/on toggle. E.g. first option under 'Threat Indicators:
 -- Nameplates' should be an enable check-box, on by default." (A Shields Up
 -- user asked how to turn the threat sounds off.)
@@ -2353,9 +2353,9 @@ test("sound dropdowns: None and the game sounds; without Dyre's Sounds the defau
     equal(table.concat(losing.choices, ","), SOUND_ORDER, "the same list for both")
     equal(red.labels.none, "Game Warnings: None")
     equal(red.labels.raidWarning, "Game Warnings: Raid warning")
-    equal(red.name, "Alert sound (red)", "John, 2026-11-12")
+    equal(red.name, "Alert sound (red)", "Dyre, 2026-11-12")
     equal(losing.name, "Warning sound (orange)")
-    equal(red.default, "alertbellbuzz", "John, 2026-11-11: Dyre's Alerts: Bell buzz")
+    equal(red.default, "alertbellbuzz", "Dyre, 2026-11-11: Dyre's Alerts: Bell buzz")
     equal(losing.default, "alertshake", "Dyre's Alerts: Cartoon shake")
     equal(red:GetValue(), "raidWarning", "no Dyre's Sounds: the game fallback shows as chosen")
     equal(losing:GetValue(), "questFailed")
@@ -2393,7 +2393,7 @@ test("sound settings migrate from the old switches and repair unknown values", f
     equal(kept.losingSound, "none")
 end)
 
--- John, 2026-11-11: "set these as the defaults". The saves before could not
+-- Dyre, 2026-11-11: "set these as the defaults". The saves before could not
 -- tell a choice from a default (SanitizeDB wrote the default), so the old
 -- defaults become nil once; after that a game sound saved is a choice.
 test("old saves: the old default sounds become the new defaults once; other choices stay", function()
@@ -2446,7 +2446,7 @@ test("a sound picked in the settings plays once out of combat, and the alarms us
     equal(state.sounds[#state.sounds][1], 12889, "red: the chosen alarm clock")
 end)
 
--- Dyre's Sounds (John, 2026-11-11: "add all the Dyre's Sounds as options"):
+-- Dyre's Sounds (Dyre, 2026-11-11: "add all the Dyre's Sounds as options"):
 -- a mock of its library interface (src/DyresSounds 1.4.0 Sounds.lua).
 -- alerts: 1.5.0's "Dyre's Alerts" (src/DyresSounds Catalog.lua), with the
 -- two default keys.
@@ -2758,7 +2758,7 @@ test("nameplate labels sit left of the bar by default, move with the setting, an
     equal(label.shown, false, "off in the settings")
 end)
 
--- Offsets (John, 2026-11-11: "Gap Distance" or "vertical/horizontal adjustments").
+-- Offsets (Dyre, 2026-11-11: "Gap Distance" or "vertical/horizontal adjustments").
 test("label offsets: sliders -50 to 50 with the number and the default mark, repaired when saved", function()
     local state = fixture({globals = {MinimalSliderWithSteppersMixin = {Label = {Right = "RIGHT"}}},
         db = {plateX = 12, plateY = -60, targetX = 2.5, targetY = "x"}})
@@ -2769,7 +2769,7 @@ test("label offsets: sliders -50 to 50 with the number and the default mark, rep
         equal(slider.options[2], 50)
         equal(slider.options[3], 1, "whole pixels")
         equal(slider.options.formatter(-7), "-7 px")
-        -- John, 2026-11-27: the nameplate label 20 px further left by default.
+        -- Dyre, 2026-11-27: the nameplate label 20 px further left by default.
         local default = variable == "DYRE_PLATE_X" and -20 or 0
         equal(slider.dyreDefault.default, default, variable .. ": the gold mark at its own default")
         equal(state.settings[variable].default, default)
@@ -2815,13 +2815,13 @@ test("label defaults: a new character gets the nameplate label at -20 px and 100
     equal(db.targetScale, 100, "settings Defaults")
 end)
 
--- John, 2026-11-27: "The size it is now (200% bigger than the original)
+-- Dyre, 2026-11-27: "The size it is now (200% bigger than the original)
 -- becomes 100%, slider stays the same, just the origin moves."
 test("label size: a save from before SCALE_SAVES keeps its look on the doubled nameplate base, once", function()
     local state0 = fixture()
     local cases = {
         {saved = 100, want = 100, why = "the old default: the new, bigger default look"},
-        {saved = 200, want = 100, why = "John's 200%: the same look"},
+        {saved = 200, want = 100, why = "Dyre's 200%: the same look"},
         {saved = 150, want = 75, why = "halved"},
         {saved = 125, want = 63, why = "halved and rounded"},
         {saved = 50, want = 50, why = "halved, then clamped to 50"},
@@ -2872,8 +2872,8 @@ test("label offsets add to every place, 0 keeps it, and shown labels move at onc
     equal(label.points[1][4], 10, "the plate label keeps its own")
 end)
 
--- Size (John, 2026-11-13: "scale up or down, up to 100% (2x) it's default size").
--- John, 2026-11-27: up to 300% ("even more obnoxiously large"), and the
+-- Size (Dyre, 2026-11-13: "scale up or down, up to 100% (2x) it's default size").
+-- Dyre, 2026-11-27: up to 300% ("even more obnoxiously large"), and the
 -- nameplate label at 200% by default.
 test("label size: sliders 50 to 200% with the number and the default mark, repaired when saved", function()
     local state = fixture({globals = {MinimalSliderWithSteppersMixin = {Label = {Right = "RIGHT"}}},
@@ -2921,7 +2921,7 @@ end)
 
 -- Pull ---------------------------------------------------------------------------------
 
--- The pull countdown display (John, 2026-11-11: "our own pull timer indicator
+-- The pull countdown display (Dyre, 2026-11-11: "our own pull timer indicator
 -- that plays if bigwigs or whatever isn't installed").
 local function PullFixture(extra)
     local sent, prefixes = {}, {}
@@ -3163,7 +3163,7 @@ test("the game's countdown is left alone with a boss mod, and never handed back 
     PullFixture({globals = {TimerTracker = {}}})
 end)
 
--- DBM detection (John, 2026-11-11: "If DBM is installed and configured to be
+-- DBM detection (Dyre, 2026-11-11: "If DBM is installed and configured to be
 -- "the" pull timer, let it. Don't try to override existing addons.").
 local function DBMOptions(values)
     -- Read-only: a write fails the test.
@@ -3268,7 +3268,7 @@ test("/dct pull without a boss mod or a game countdown: the toolkit tells the gr
     equal(Shown(solo), "5", "still shown here")
 end)
 
--- The version list, heard only (John, 2026-11-11: "build the version list too").
+-- The version list, heard only (Dyre, 2026-11-11: "build the version list too").
 local function VersionFixture(extra)
     local names = {party1 = "Tanky", party2 = "Healz-OtherRealm", party3 = "Pew"}
     local options = {group = {role = "TANK", members = {party1 = {}, party2 = {}, party3 = {}}}, globals = {
@@ -3629,7 +3629,7 @@ test("Group Warnings off: no countdown on screen and no pet taunt warning", func
     equal(hunter().count("Pet taunt on"), 1, "on: it warns")
 end)
 
--- Profiles (2.10.0; John, 2026-11-15): one Dyre's Toolkit profile per
+-- Profiles (2.10.0; Dyre, 2026-11-15): one Dyre's Toolkit profile per
 -- character, with a part for each Dyre's AddOn; copy another character's or
 -- the Defaults; export and import one text line; applied live where the
 -- AddOn can. docs/PROFILES.md.
@@ -3713,7 +3713,7 @@ test("profiles: each character's profile holds a part per AddOn; the live settin
     equal(mage.ok, true)
     equal(entry.parts.MageToolsForever.chain, true, "a new part goes in at once")
     equal(table.concat(state.toolkit.ProfileParts(), ","), "DyresCombatTools,MageToolsForever")
-    -- The account-wide settings are not in a profile (John: "user-centric").
+    -- The account-wide settings are not in a profile (Dyre: "user-centric").
     equal(state.env.DyresToolkitDB.grid, true)
     equal(entry.parts.DyresCombatTools.grid, nil)
     equal(state.toolkit.RegisterProfilePart({addon = "Bad:Name", current = print, sanitize = print}), nil,

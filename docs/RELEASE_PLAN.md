@@ -63,13 +63,13 @@ the tank shield and the DPS swords), moved from Dyre's Toolkit (made there by
 its `scripts/make_icons.py`). The builder requires each to be an uncompressed
 32-bit square TGA with power-of-two sides. No sounds: sounds are Dyre's
 Sounds'. No `Bindings.xml`: Dyre's Toolkit defines the tank buttons' key
-bindings for good (John, 2026-11-26); a second file with the same names gave
-nine LUA_WARNING lines at each load in John's client.
+bindings for good (Dyre, 2026-11-26); a second file with the same names gave
+nine LUA_WARNING lines at each load in Dyre's client.
 
 ### The split from Dyre's Toolkit (release order)
 
 DCT takes the threat labels and sounds, pull bars, Pet Taunt warning, tank
-bar, pull countdown, and swing timer from Dyre's Toolkit (John, 2026-11-26).
+bar, pull countdown, and swing timer from Dyre's Toolkit (Dyre, 2026-11-26).
 The order, agreed with the Toolkit lead:
 
 1. DCT 1.0.0 ships first. With any Dyre's Toolkit that still has these
@@ -223,7 +223,7 @@ provided by these rechecks.
    ID locally with `python3 scripts/curseforge_versions.py`; it reads the token
    from `CF_API_TOKEN` or a hidden prompt, sends one read-only GET, and marks
    the `1.60.1` entry. In repository Actions variables,
-   set `CURSEFORGE_PROJECT_ID` (DCT: `1833655`, the project John created on
+   set `CURSEFORGE_PROJECT_ID` (DCT: `1833655`, the project Dyre created on
    2026-11-26), `CURSEFORGE_GAME_VERSION_ID`, and `CURSEFORGE_CLASSIC_GAME_VERSION_ID`
    to the verified positive decimal IDs, not example values. CurseForge
    relations (set by the uploader): `dyres-toolkit` required, `dyres-sounds`

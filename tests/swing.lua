@@ -124,7 +124,7 @@ test("swing: saved settings are repaired in place, with defaults", function()
     local saved = {show = "always"}
     equal(state.core.SanitizeSwing(saved), saved, "the same table")
     equal(SwingFixture({db = {}}).env.DyresCombatToolsCharDB.swing.show, "combat",
-        "a fresh character: In combat (John, 2026-11-26: on in DCT)")
+        "a fresh character: In combat (Dyre, 2026-11-26: on in DCT)")
     equal(SwingFixture({db = {swing = {show = "off"}}}).env.DyresCombatToolsCharDB.swing.show, "off",
         "a saved Off stays")
     equal(SwingFixture({db = {swing = {show = "always"}}}).env.DyresCombatToolsCharDB.swing.show, "always",

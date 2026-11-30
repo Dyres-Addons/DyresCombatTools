@@ -29,7 +29,7 @@ local DTT = ns.tank
 -- moves with every Dyre's frame (/dyre unlock, or Ctrl-drag while locked), by
 -- any button too (AddDragHandle), and changes only out of combat.
 --
--- When it shows (John, 2026-11-11): "auto" (the default) while you tank
+-- When it shows (Dyre, 2026-11-11): "auto" (the default) while you tank
 -- (Threat.lua TankBarWanted: group role Tank or raid main tank, Warrior
 -- Defensive Stance, Druid Bear Form, Paladin Righteous Fury); "always";
 -- "never". It shows also while frames are unlocked, to move it. Show and
@@ -37,7 +37,7 @@ local DTT = ns.tank
 -- No macro condition covers the role or Righteous Fury, so no state driver.
 -- An answer the client hides (a secret) keeps the bar as it is.
 --
--- Auto is sticky (John, 2026-11-11: "sticky auto with a 30 second delay"),
+-- Auto is sticky (Dyre, 2026-11-11: "sticky auto with a 30 second delay"),
 -- so stance dancing does not make the bar flicker: it shows at once when a
 -- reason to show comes, and hides only after 30 continuous seconds out of
 -- combat with none. One one-shot C_Timer (no ticker, no OnUpdate) starts
@@ -184,7 +184,7 @@ end
 local function ApplyTexts()
     local pings = DTT.HasPings() and DTT.Owns("pings")
     local marks = DTT.Owns("markers")
-    -- Skull: the mob under your mouse, else your target (John, 2026-11-26:
+    -- Skull: the mob under your mouse, else your target (Dyre, 2026-11-26:
     -- "The skull keybind should skull my mouseover,harm,nodead or
     -- harm,nodead target (like the ones below it) instead of two different
     -- keybinds"). The same unit order as Next marker.
@@ -257,7 +257,7 @@ local function LayOut()
     for _, button in ipairs(shown) do
         button:Show()
     end
-    -- Toolkit 2.18.0's button bars (John, 2026-11-27): a row or a column, by
+    -- Toolkit 2.18.0's button bars (Dyre, 2026-11-27): a row or a column, by
     -- the widget's saved orientation (the "Layout" row in Tank Tools).
     if DTT.HasBarLayout() then
         bar:LayoutButtons(shown, {size = BUTTON_SIZE, gap = BUTTON_GAP, padding = PADDING})

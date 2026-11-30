@@ -3,7 +3,7 @@ local addonName, ns = ...
 -- Dyre's Threat and Combat Tools (DCT, /dct): the threat labels and sounds,
 -- pull bars, the tank bar (marks, pings, pull button), the pull countdown,
 -- the Pet Taunt warning, and the swing timer with its range box. They were
--- part of Dyre's Toolkit (2.9.0 to 2.15.x). John, 2026-11-26, after
+-- part of Dyre's Toolkit (2.9.0 to 2.15.x). Dyre, 2026-11-26, after
 -- CurseForge comments that the Toolkit added too many warnings and sounds:
 -- they move to their own AddOn, so the Toolkit is a quiet shared library
 -- again. DCT is on for everyone who installs it; every part has its own
@@ -168,7 +168,7 @@ end
 
 -- Key bindings: Dyre's Toolkit defines them for good (its Bindings.xml and,
 -- from 2.16.0, Bindings.lua with the header "Dyre's Threat and Combat Tools"
--- and the binding names; John, 2026-11-26, "B now, service later"). A second
+-- and the binding names; Dyre, 2026-11-26, "B now, service later"). A second
 -- Bindings.xml with the same names gave the client nine LUA_WARNING lines at
 -- each load, so DCT ships none and writes no BINDING_ global. DCT only keeps
 -- the button names those bindings click (TankButtons.lua).

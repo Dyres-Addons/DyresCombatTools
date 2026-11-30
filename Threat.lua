@@ -24,12 +24,12 @@ local DTT = ns.tank
 --         you but nobody has more threat (status 1, no sound), red when it is
 --         not on you and another unit has more threat (status 0).
 --   dps:  green while you are below the tank, yellow at 80% of the pull
---         point where your percent reads (your target; John, 2026-11-13: "An
+--         point where your percent reads (your target; Dyre, 2026-11-13: "An
 --         early yellow for DPS would be nice (no sound, just flip it yellow
 --         when they get above 80%)"), orange when you are in danger of
 --         pulling it (more threat than the tank, no aggro yet), red when it
 --         is on you.
---         (John, 2026-11-13: "Can we make it symmetrical for DPS? Green, on
+--         (Dyre, 2026-11-13: "Can we make it symmetrical for DPS? Green, on
 --         threat table, but not 1st or 2nd. Orange, in danger of pulling
 --         aggro, Red, you pulled aggro. And play the same sounds?") Orange
 --         plays the losing sound ("Warning sound (orange)") on a change from a
@@ -46,7 +46,7 @@ local DTT = ns.tank
 -- A sound (a game sound, author) plays when a mob turns red on a threat
 -- event, at most once per ALARM_GAP seconds; never for a secret status.
 --
--- Losing a mob, nameplates in the tank view (John, 2026-11-11: "To
+-- Losing a mob, nameplates in the tank view (Dyre, 2026-11-11: "To
 -- effectively tank, I need a visible clue that threat is getting low on a
 -- mob -- before the visual clue of it turning and beating the healer
 -- down."): status 2 (you have aggro, another unit has more threat) shows
@@ -69,13 +69,13 @@ local DTT = ns.tank
 -- SetFormattedText takes a secret argument from AddOn code (SecretArguments
 -- = "AllowedWhenTainted" in the client's API documentation), so a secret
 -- percent still shows, in white. The icon's shape comes from the view, not
--- from the threat, so it always shows. Its color is the text's color (John,
+-- from the threat, so it always shows. Its color is the text's color (Dyre,
 -- 2026-11-11: "can we make the shield/swords icon itself use the color
 -- scheme"): a white fill texture tinted with SetVertexColor from the same
 -- constant table as the text (white for a secret status, never a color made
 -- from a secret), under a dark outline texture with no tint
 -- (scripts/make_icons.py draws both). In combat on Forever a nameplate token's
--- detailed values are all secret but UnitThreatSituation reads (John's
+-- detailed values are all secret but UnitThreatSituation reads (Dyre's
 -- /dct debug_threat, 2026-11-11), so plates take their color from it.
 local GREEN, YELLOW, RED, BLUE, WHITE = {0.2, 1, 0.2}, {1, 0.85, 0}, {1, 0.2, 0.2}, {0.3, 0.6, 1}, {1, 1, 1}
 local ORANGE = {1, 0.5, 0}
@@ -98,7 +98,7 @@ local VIEWS = {
         edge = TEXTURES .. "ShieldEdge",
         [3] = {word = "OK", color = GREEN},
         [2] = {word = "LOW", color = YELLOW},
-        -- Not on you yet, but nobody has more threat (John, 2026-11-25: "For
+        -- Not on you yet, but nobody has more threat (Dyre, 2026-11-25: "For
         -- tanks, can't we just siren if someone else is higher than me on the
         -- threat table?"): no siren. A pack's mobs read this at a pull,
         -- before they turn to you.
@@ -127,14 +127,14 @@ local target
 
 -- Who tanks: auto mode --------------------------------------------------------------
 
--- One rule for the tank bar and the threat view (John, 2026-11-11: "Threat
+-- One rule for the tank bar and the threat view (Dyre, 2026-11-11: "Threat
 -- label rules should be exactly the same as Tank bar rules. Druid in Bear,
 -- Paladin with Righteous Fury up, Warrior in Defensive Stance or anyone
 -- designated Group Tank or Raid Main Tank get the bar and are treated like
 -- tanks for aggro indicators."). DTT.TankReasons is that rule; the bar's
 -- Auto (TankBarWanted) and the view's Auto (AutoRole) both call it, so they
 -- cannot drift apart. Talents and pets are not part of it: never read
--- talents to decide a role (John, 2026-11-11: "Drop any attempt to look at
+-- talents to decide a role (Dyre, 2026-11-11: "Drop any attempt to look at
 -- talent builds to determine, that was wrong. Especially given the new
 -- tendency towards hybrid builds that mix Arms, Prot and Fury.").
 --
@@ -211,13 +211,13 @@ end
 
 -- Only the aura read is held; form and stance answers apply at once, in
 -- combat too. The aura API hides an aura in combat and gives a plain nil,
--- not a secret: Dyre's Buff Reminders' Druid probe in John's client
+-- not a secret: Dyre's Buff Reminders' Druid probe in Dyre's client
 -- (DyresBuffReminders TESTING.md:63-68: out of combat GetPlayerAuraBySpellID
 -- found Mark of the Wild and Thorns and C_Secrets.ShouldSpellAuraBeSecret
 -- said false; at the first UNIT_AURA in combat both read "present=no
--- secret=true"), and John's Paladin test, Forever 1.60.1 70888, 2026-11-11
+-- secret=true"), and Dyre's Paladin test, Forever 1.60.1 70888, 2026-11-11
 -- (Righteous Fury up the whole fight, the label went green to red at 100%;
--- UNIT_AURA 46, red view=6). The form API is not hidden: John's Druid test,
+-- UNIT_AURA 46, red view=6). The form API is not hidden: Dyre's Druid test,
 -- 2026-11-11 (Bear Form in and out in combat gave green and red at once).
 -- So a nil aura read means:
 --   ShouldSpellAuraBeSecret true, secret, or an error: hidden, keep the view;
@@ -575,10 +575,10 @@ end
 
 -- Puts a label beside its bar: right and left run outward from the bar's
 -- edge (icon nearest the bar), above and below center the icon and text on it.
--- x and y (the player's offsets, whole pixels; John, 2026-11-11: an
+-- x and y (the player's offsets, whole pixels; Dyre, 2026-11-11: an
 -- adjustable "Gap Distance" or "vertical/horizontal adjustments") add to
 -- the place, so 0 and 0 keep it. scale (whole percent of the old base, 50
--- to 400 since the nameplate label's base doubled; John,
+-- to 400 since the nameplate label's base doubled; Dyre,
 -- 2026-11-13: "scale up or down, up to 100% (2x) it's default size") sizes
 -- the icon and text with SetScale; a frame's own point offsets are in its
 -- scaled units, so the gap and x and y are divided by the scale and stay
@@ -666,7 +666,7 @@ local orange = {}
 local lastLosing
 local pullBars = {}
 
--- What the sounds did since login, for /dct debug_threat (John,
+-- What the sounds did since login, for /dct debug_threat (Dyre,
 -- 2026-11-11: the red sound "fires only about 10% of the time"), per mob,
 -- not per label. red: seen (a mob turned red), played, and skipped: gap
 -- (within 2 s of the last), none (the setting), calm (out of combat and not
@@ -715,7 +715,7 @@ local function LosingAlarm()
 end
 
 -- One sound decision for a change seen, and why it did or did not play.
--- soloSounds off (John, 2026-11-12: "super useful in groups, but can get
+-- soloSounds off (Dyre, 2026-11-12: "super useful in groups, but can get
 -- tiresome when solo grinding hearing it on every pull"): no red or losing
 -- sound while not in a group. The labels still change color.
 local function Sound(kind, audible, setting, alarm)
@@ -737,7 +737,7 @@ local function Sound(kind, audible, setting, alarm)
 end
 
 -- The last CHANGE_LOG_SIZE red and tank PULLING changes, for /dct
--- debug_threat (John, 2026-11-25: the pull siren; does a pack's mob read
+-- debug_threat (Dyre, 2026-11-25: the pull siren; does a pack's mob read
 -- status 0 or 1 at a pull?): when, how long after combat started, the label,
 -- the status, the word, and the sound decision.
 local CHANGE_LOG_SIZE = 10
@@ -758,7 +758,7 @@ function DTT.NotePullStart()
     pullStart = type(GetTime) == "function" and GetTime() or 0
 end
 
--- The token to read a unit's threat from. On Forever (John's /dct
+-- The token to read a unit's threat from. On Forever (Dyre's /dct
 -- debug_threat in combat, 1.60.1 build 70888, 2026-11-11), the "target"
 -- token's UnitDetailedThreatSituation values are readable, but every value
 -- for a "nameplateN" token is secret (only UnitThreatSituation reads there).
@@ -791,13 +791,13 @@ local function SameMob(states, unit)
 end
 
 -- The sounds come from a change of state, not from the event that showed
--- it (John, 2026-11-11: the red sound "fires only about 10% of the time,
+-- it (Dyre, 2026-11-11: the red sound "fires only about 10% of the time,
 -- randomly"). Before, only a threat event could play it, but every update
 -- noted the color: at a pull PLAYER_REGEN_DISABLED (or a target, form, or
 -- roster event) often came first, turned the label red silently, and the
 -- threat event then found it already red. Now a label that turns red plays
 -- the red sound on any update path, while audible (a threat event,
--- PLAYER_REGEN_DISABLED, or in combat), also on its first reading (John:
+-- PLAYER_REGEN_DISABLED, or in combat), also on its first reading (Dyre:
 -- "If a mob attacks me, and threat turns red, I should still hear the
 -- chime that I got aggro": a new plate shown already red, a target change
 -- onto a mob on you). Two cases stay silent: red after a view change (a

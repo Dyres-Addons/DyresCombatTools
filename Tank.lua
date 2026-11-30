@@ -4,8 +4,8 @@ if not ns.active then
     return
 end
 
--- Group warnings and tank tools. Dyre's Toolkit had them from 2.9.0 (John,
--- 2026-11-10) to 2.15.x; they moved here with the swing timer (John,
+-- Group warnings and tank tools. Dyre's Toolkit had them from 2.9.0 (Dyre,
+-- 2026-11-10) to 2.15.x; they moved here with the swing timer (Dyre,
 -- 2026-11-26). Threat labels on nameplates and the target (Threat.lua), the
 -- Pet Taunt warning (PetTaunt.lua), secure marker and ping buttons on a bar
 -- (TankButtons.lua), the pull countdown (Pull.lua), and the diagnostics
@@ -70,13 +70,13 @@ DTT.MARKERS = {
 -- it on their crowd-control targets by default.
 DTT.DEFAULT_MARKER_ORDER = {8, 7, 6, 4, 3, 2, 1}
 DTT.PULL_MIN, DTT.PULL_MAX, DTT.DEFAULT_PULL = 1, 60, 10
--- Threat label offsets (John, 2026-11-11), whole pixels added to the place.
+-- Threat label offsets (Dyre, 2026-11-11), whole pixels added to the place.
 DTT.OFFSET_MIN, DTT.OFFSET_MAX = -50, 50
--- Threat label size, whole percent of the label's base size (John,
+-- Threat label size, whole percent of the label's base size (Dyre,
 -- 2026-11-13: "scale up or down, up to 100% (2x) it's default size"); down
 -- to half.
 DTT.SCALE_MIN, DTT.SCALE_MAX, DTT.DEFAULT_SCALE = 50, 200, 100
--- The nameplate label's base size is twice the old one (John, 2026-11-27:
+-- The nameplate label's base size is twice the old one (Dyre, 2026-11-27:
 -- "The size it is now (200% bigger than the original) becomes 100%, slider
 -- stays the same, just the origin moves."). The target frame label keeps its
 -- base size. Threat.lua multiplies plateScale by this.
@@ -85,7 +85,7 @@ DTT.PLATE_BASE_SCALE = 2
 -- halved once (same look), and the old default 100 stays 100 (the new,
 -- bigger default look).
 DTT.SCALE_SAVES = 1
--- Each label setting's own default. plateX -20 (John, 2026-11-27: "-20px
+-- Each label setting's own default. plateX -20 (Dyre, 2026-11-27: "-20px
 -- then, it looks good where it is"); the others 0 and 100%. A saved offset
 -- stays; only a missing or bad value gets these.
 DTT.LABEL_DEFAULTS = {plateX = -20, plateY = 0, targetX = 0, targetY = 0, plateScale = 100, targetScale = 100}
@@ -93,7 +93,7 @@ DTT.LABEL_DEFAULTS = {plateX = -20, plateY = 0, targetX = 0, targetY = 0, plateS
 -- tank bar's rule (Threat.lua TankReasons); "tank" and "dps" force a view. "dps" is also the healer view.
 DTT.THREAT_MODES = {"auto", "tank", "dps"}
 -- Where the threat label sits beside a nameplate's health bar. Left by
--- default (John, 2026-11-14: "default position for threat indicator should
+-- default (Dyre, 2026-11-14: "default position for threat indicator should
 -- be on the left of nameplates, and DIES should be on the right"), so DIES
 -- keeps the right side. Until 2.9.1 the default was right; SanitizeDB always
 -- saved the default, so a save from before PLACE_SAVES 1 that says "right"
@@ -105,7 +105,7 @@ DTT.PLACE_SAVES = 1
 -- Fury; the same rule as the threat view); "always"
 -- and "never" force it. Its key bindings work with the bar hidden.
 DTT.BAR_MODES = {"auto", "always", "never"}
--- Warning sounds (John, 2026-11-11: "The sound for "turning red" needs to be
+-- Warning sounds (Dyre, 2026-11-11: "The sound for "turning red" needs to be
 -- configurable."): one list for the red sound and the losing sound. Each is
 -- a SOUNDKIT key where the client has it, else the number. Every key and
 -- number is in SoundKitConstants.lua on both clients (Gethe/wow-ui-source
@@ -113,7 +113,7 @@ DTT.BAR_MODES = {"auto", "always", "never"}
 -- except 847, the quest failed sound DTT used before: no SOUNDKIT key on
 -- either client, so it plays by number. These are the "Game Warnings" group.
 --
--- Dyre's Sounds (John, 2026-11-11: "add all the Dyre's Sounds as options"):
+-- Dyre's Sounds (Dyre, 2026-11-11: "add all the Dyre's Sounds as options"):
 -- when its library is loaded (the global DyresSounds, RequireContract(1),
 -- with the functions in SOUND_LIBRARY_API), every sound it lists follows as
 -- its own groups, saved by its key (Resolve) and played through
@@ -142,7 +142,7 @@ for _, sound in ipairs(DTT.SOUNDS) do
     DTT.SOUND_LABELS[sound.key] = sound.label
 end
 -- The warning defaults are Dyre's Sounds 1.5.0's "Dyre's Alerts: Bell buzz"
--- and "Dyre's Alerts: Cartoon shake" (John, 2026-11-11: "set these as the
+-- and "Dyre's Alerts: Cartoon shake" (Dyre, 2026-11-11: "set these as the
 -- defaults, I like them fairly well"). Without Dyre's Sounds, with one
 -- before 1.5.0 (no such key), or with the key not playable, each plays its
 -- game fallback (SOUND_FALLBACK, the defaults before): the raid warning for
@@ -367,7 +367,7 @@ end
 
 -- Per-character settings in DyresCombatToolsCharDB (a tank and a DPS
 -- character want different views), repaired on load so a damaged or older
--- table can never break DCT. All warnings are on by default (John, 2026-11-10:
+-- table can never break DCT. All warnings are on by default (Dyre, 2026-11-10:
 -- "Warnings on by default, but a user can toggle them off"). bar is the
 -- widget's own store (place and scale; Widgets.lua repairs it).
 function DTT.SanitizeDB(db, classFile)
@@ -390,10 +390,10 @@ function DTT.SanitizeDB(db, classFile)
         redSound = SoundChoice(db, "redSound", db.sound),
         losingSound = SoundChoice(db, "losingSound"),
         soundSaves = DTT.SOUND_SAVES,
-        -- Off by default (John, 2026-11-12: "Most people, when solo, will
+        -- Off by default (Dyre, 2026-11-12: "Most people, when solo, will
         -- not want the sound.").
         soloSounds = Flag(db.soloSounds, false),
-        -- Each feature section's own Enable, on by default (John, 2026-11-15:
+        -- Each feature section's own Enable, on by default (Dyre, 2026-11-15:
         -- "Each of the non-core ... features of DT need an individual off/on
         -- toggle"; a Shields Up user asked how to turn the threat sounds off).
         threatSounds = Flag(db.threatSounds, true),
@@ -447,7 +447,7 @@ local function DeepCopy(value, depth)
 end
 
 -- The swing timer's Show from Dyre's Toolkit. DCT shows it in combat by
--- default (John, 2026-11-26); Toolkit 2.15.1 saved Off as its own default
+-- default (Dyre, 2026-11-26); Toolkit 2.15.1 saved Off as its own default
 -- (defaultsVersion 2), which is not a choice. Kept: Always and In combat, an
 -- Off from 2.15.0 (no defaultsVersion; its default was In combat, so Off was
 -- chosen), and an Off the player picked in the Toolkit (showChosen). Else
@@ -571,7 +571,7 @@ function DTT.OpenSettings()
     ns.toolkit.OpenSettings((ns.HomeCategory()))
 end
 
--- /dct only (John, 2026-11-26: "Use /dct consistently from day one"; the
+-- /dct only (Dyre, 2026-11-26: "Use /dct consistently from day one"; the
 -- Toolkit's /dtt and /tanktools are not DCT's). Another AddOn can register
 -- /dct too; the last one loaded wins, so DCT says so.
 local SLASH_KEY = "DYRESCOMBATTOOLS"

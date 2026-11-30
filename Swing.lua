@@ -5,13 +5,13 @@ if not ns.active then
 end
 local DTT = ns.tank
 
--- Swing timer and range box (Dyre's Toolkit 2.15.0; John, 2026-11-24; in
--- DCT since 1.0.0, John, 2026-11-26): for every class. One widget: a bar per swing (main hand, off hand, ranged) and a
+-- Swing timer and range box (Dyre's Toolkit 2.15.0; Dyre, 2026-11-24; in
+-- DCT since 1.0.0, Dyre, 2026-11-26): for every class. One widget: a bar per swing (main hand, off hand, ranged) and a
 -- box around them, green or red by range, with the state as text (RANGE,
 -- MELEE, DEAD ZONE, TOO CLOSE, TOO FAR).
 --
 -- Sources, all events, no polling and no OnUpdate (checked in client on
--- Forever, 2026-11-24, John's probes):
+-- Forever, 2026-11-24, Dyre's probes):
 --   - PLAYER_SWING (swingDuration, swingType 0 main hand, 1 off hand, 2
 --     ranged) starts a bar; the bar fills itself (StatusBar:SetTimerDuration
 --     with a C_DurationUtil duration). Forever only: Classic Era has no
@@ -26,20 +26,20 @@ local DTT = ns.tank
 --     spell (Shoot Bow, Shoot Gun, Shoot Crossbow, Throw, wand Shoot), by
 --     name. Auto Shot by ID 75 said "in range" from too far away; by name it
 --     was right.
---   - Melee: one instant melee spell per class (John: "Melee spell per
+--   - Melee: one instant melee spell per class (Dyre: "Melee spell per
 --     class"), each only after an in-client check: Hunter Wing Clip, all
 --     ranks by name. Raptor Strike's range is true at every distance on
 --     Forever (both reference AddOns say so too) and is never used.
---   - DEAD ZONE (John: every ranged weapon attack has it, bow, gun,
+--   - DEAD ZONE (Dyre: every ranged weapon attack has it, bow, gun,
 --     crossbow, thrown, Auto Shot; wands do not): ranged out of range and
 --     the target near (CheckInteractDistance index 3, about 10 yards, read
 --     once at each event; true in the dead zone and in melee, false out of
 --     range, also in combat).
---   - Before a class has a melee check (a Hunter below level 12, John: "Yes,
+--   - Before a class has a melee check (a Hunter below level 12, Dyre: "Yes,
 --     use that"): TOO CLOSE covers the dead zone and melee together, and
 --     MELEE shows while main-hand swings keep coming (PLAYER_SWING type 0),
 --     until one swing time and a half second pass with none.
--- The order follows WeaponSwingTimer SixxFix (John: "Just follow what
+-- The order follows WeaponSwingTimer SixxFix (Dyre: "Just follow what
 -- weaponswingtimersixfixx does for now"): a ranged answer wins first, then
 -- melee. Facts only from it and from ForeverHunterDeadzone (no license in
 -- either): no code is copied.
@@ -51,14 +51,14 @@ local DTT = ns.tank
 --
 -- Settings live in DyresCombatToolsCharDB.swing (so in DCT's profile
 -- part), repaired in place at login (ns.SanitizeSwing, from Tank.lua's
--- SanitizeDB). Show: Off (never), In combat, or Always (John). Unlocked
+-- SanitizeDB). Show: Off (never), In combat, or Always (Dyre). Unlocked
 -- frames show a sample to move, unless Show is Off.
 local Swing = {}
 ns.swing = Swing
 
 Swing.SHOW_MODES = {"combat", "always", "off"}
 Swing.SHOW_LABELS = {combat = "In combat", always = "Always", off = "Off (never show)"}
--- In combat by default in DCT (John, 2026-11-26: DCT is on for everyone who
+-- In combat by default in DCT (Dyre, 2026-11-26: DCT is on for everyone who
 -- installs it; Dyre's Toolkit 2.15.1 had it Off). Tank.lua's copy from the
 -- Toolkit keeps a chosen Off.
 Swing.DEFAULT_SHOW = "combat"
@@ -80,10 +80,10 @@ Swing.NEAR_INDEX = 3
 Swing.SETTLE = 0.15
 -- Auto Shot's cast at the end of each ranged swing: 0.5 s at the weapon's
 -- own speed, scaled with ranged haste (0.5 x this swing / the weapon's base
--- speed; WeaponSwingTimer SixxFix's Forever finding, John: "Yes, both").
+-- speed; WeaponSwingTimer SixxFix's Forever finding, Dyre: "Yes, both").
 -- Without a base speed, 0.5 s.
 Swing.HOLD = 0.5
--- Clip zones (John, 2026-11-24: "What about the aimed shot/sniper shot
+-- Clip zones (Dyre, 2026-11-24: "What about the aimed shot/sniper shot
 -- clipping zones?", then "Build it now"): for each cast-time shot you know,
 -- the part of the ranged bar where starting it overlaps Auto Shot's cast,
 -- from (swing - HOLD - cast time) up to the red zone. Cast times are read
@@ -91,7 +91,7 @@ Swing.HOLD = 0.5
 -- Aimed Shot (Classic Era ID 19434; Forever: trainable at 20, a 2 s cast,
 -- TalentsForeverBook) and Sniper Shot (Forever talent, 1310687). NOT CHECKED
 -- IN CLIENT: the rule assumes Era's behavior, where a late cast pushes the
--- next Auto Shot back; John's Hunter is below level 20 (TESTING.md).
+-- next Auto Shot back; Dyre's Hunter is below level 20 (TESTING.md).
 Swing.CLIP_SPELLS = {19434, 1310687}
 local CLIP_COLORS = {{1, 0.5, 0.05, 0.5}, {1, 0.78, 0.2, 0.45}}
 -- After the last main-hand swing, MELEE (without a melee check) holds this
@@ -139,7 +139,7 @@ local function Flag(value, default)
     return default
 end
 
--- Opacity in and out of combat (John, 2026-11-24: "opacity settings for in
+-- Opacity in and out of combat (Dyre, 2026-11-24: "opacity settings for in
 -- and out of combat (if someone sets show always)"): whole percent on steps
 -- of 5, 10 to 100; else 100.
 Swing.OPACITY = {min = 10, max = 100, step = 5, default = 100}
@@ -152,12 +152,12 @@ function Swing.SanitizeOpacity(value)
     return math.max(range.min, math.min(range.max, value))
 end
 
--- Ranged first for the classes whose melee is a last resort (John: "If the
+-- Ranged first for the classes whose melee is a last resort (Dyre: "If the
 -- class is a Hunter (or I supposed a caster: Mage, Warlock, Priest) let's
 -- always put the ranged timer on top"). The class orders rows only; it never
 -- turns a feature on or off.
 Swing.RANGED_FIRST = {HUNTER = true, MAGE = true, WARLOCK = true, PRIEST = true}
--- A bar in use stays this long after its swing ends (John: "hide/show the
+-- A bar in use stays this long after its swing ends (Dyre: "hide/show the
 -- timer bars that aren't being used and have the widget grow/shrink").
 Swing.LINGER = 2
 
@@ -625,7 +625,7 @@ local function InUse(swingType)
     if Active(swingType) then
         return true
     end
-    -- In melee range: the main hand row too (John: a Hunter "sees the ranged
+    -- In melee range: the main hand row too (Dyre: a Hunter "sees the ranged
     -- timer bar, unless he gets into melee range").
     return swingType == 0 and shown == "melee"
 end
@@ -953,7 +953,7 @@ function Swing.OnSwing(duration, swingType)
         StartHold(duration)
     end
     -- A melee swing restarts the ranged timer on Forever (WeaponSwingTimer
-    -- SixxFix's finding; John: "Yes, both"): the ranged bar starts over from
+    -- SixxFix's finding; Dyre: "Yes, both"): the ranged bar starts over from
     -- now with the last ranged length, grey until the next shot.
     if swingType ~= 2 and lastRanged and rows[2] then
         rangedReset = true

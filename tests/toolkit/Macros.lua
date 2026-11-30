@@ -10,7 +10,7 @@ local DyresToolkit = ns.toolkit
 -- Rules every Dyre's AddOn keeps: macros change only out of combat; AddOn
 -- code never calls SetRaidTarget, so a marker comes only from a macro's /tm,
 -- which runs from your key press, untainted, also in combat; spells are cast
--- with /use. The focus macros' @focus clauses have no `exists` (John,
+-- with /use. The focus macros' @focus clauses have no `exists` (Dyre,
 -- 2026-11-12: "exists is a no-op, drop it"): `harm` is false with no unit,
 -- so `[@focus,harm,nodead]` already fails without a focus.
 
@@ -177,7 +177,7 @@ function DyresToolkit.MarkLine(unit, marker)
     return "/tm [@" .. unit .. ",harm,nodead] !" .. marker
 end
 
--- The focus lines (John, 2026-11-12, tested in client; from an MTF player:
+-- The focus lines (Dyre, 2026-11-12, tested in client; from an MTF player:
 -- "Once in battle, the polymorph macro doesn't work"). The game's /focus
 -- (SlashCommands.lua, live 580, classic_era 576) runs FocusUnit(action) when
 -- the clause's unit is "focus", and the action text is empty, so a @focus
@@ -186,12 +186,12 @@ end
 --   the mob under the mouse; a missing or friendly focus (noharm is true with
 --   no unit) or a dead focus: your target. A live enemy focus: no clause
 --   matches, the focus stays ("Once focus is set, it's locked on").
--- CLEAR_LINE comes first (John: "someone can shift-click, clear and retarget
--- something"): Shift or a right-click (John, 2026-11-13: "make it so the
+-- CLEAR_LINE comes first (Dyre: "someone can shift-click, clear and retarget
+-- something"): Shift or a right-click (Dyre, 2026-11-13: "make it so the
 -- user can use shift or right-click to get the switching focus behavior";
 -- [btn:2] is the action button's right mouse button; a key binding is
 -- always button 1, so with a key only Shift clears) clears the focus;
--- /focus then takes the mouseover or target. No dead test (John: "Focus is auto-lost if the mob dies"). Only
+-- /focus then takes the mouseover or target. No dead test (Dyre: "Focus is auto-lost if the mob dies"). Only
 -- while focus works: the chain's macros stay under 255 letters ("Polymorph:
 -- Turtle" with the Era chain is 236; with this line, 267), and the chain
 -- does not rely on the focus.

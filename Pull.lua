@@ -15,7 +15,7 @@ local DTT = ns.tank
 -- START_PLAYER_COUNTDOWN and sees the game's TimerTracker countdown with no
 -- AddOn; current DBM (UserTimers.lua) and BigWigs (Plugins/Pull.lua) send and
 -- show pulls only through it. A false return (refused: who may call it is
--- not in the UI source, John recalls the leader only) or a client without
+-- not in the UI source, Dyre recalls the leader only) or a client without
 -- the event falls back to Dyre's own pull message (PULL_PREFIX, the same
 -- prefix as Dyre's Toolkit 2.9.0 to 2.15.x, so a mixed group still sees each
 -- other's pulls), which only DCT and those Toolkit users see. Only when
@@ -123,7 +123,7 @@ function DTT.StartPull(seconds)
     return true, kind
 end
 
--- The pull countdown display (2.9.0; Owners kind "tank:pullDisplay"; John,
+-- The pull countdown display (2.9.0; Owners kind "tank:pullDisplay"; Dyre,
 -- 2026-11-11: "our own pull timer indicator ... for both tank and party
 -- members"; "If we're going to have our own pull experience, it should be
 -- really good."). In the middle of the screen (a widget you can move, scale,
@@ -149,7 +149,7 @@ end
 --
 -- `pullDisplay` ("Dyre's countdown on screen", a checkbox, on by default;
 -- only this display, never the send path): on, it shows unless Deadly Boss
--- Mods or BigWigs is loaded (they always draw their own: John's test,
+-- Mods or BigWigs is loaded (they always draw their own: Dyre's test,
 -- 2026-11-11, "they hook the game's countdown timer and always render"),
 -- and then it replaces the game's own countdown (TimerTracker's player
 -- countdown) as BigWigs does (Loader.lua 1232-1233 at dccbd7b8:
@@ -213,7 +213,7 @@ function DTT.BossModLoaded()
     return Loaded("DBM-Core") or Loaded("BigWigs") or Loaded("BigWigs_Core") or Loaded("BigWigs_Plugins")
 end
 
--- The design rule (John, 2026-11-11): "We sit between other addons and the
+-- The design rule (Dyre, 2026-11-11): "We sit between other addons and the
 -- default experience, only." So: which boss mod shows a pull, else nil
 -- (the toolkit's turn). BigWigs always does (its pull bar has no switch,
 -- Plugins/Pull.lua 429 at dccbd7b8). DBM does unless its own "Do not show
@@ -530,7 +530,7 @@ function DTT.ReadPullMessage(prefix, text)
     end
 end
 
--- Group members' boss mods, heard only (John, 2026-11-11: "build the
+-- Group members' boss mods, heard only (Dyre, 2026-11-11: "build the
 -- version list too"; for /dct debug). The toolkit sends nothing for it:
 -- DBM and BigWigs answer each other's hellos within seconds of a group
 -- forming (research notes, toolkit-2.9.0-pull-countdown-research.md):

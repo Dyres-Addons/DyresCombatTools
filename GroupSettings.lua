@@ -5,7 +5,7 @@ if not ns.active then
 end
 local DTT = ns.tank
 
--- Five sections on DCT's settings page (Dyre's Toolkit 2.9.0; John,
+-- Five sections on DCT's settings page (Dyre's Toolkit 2.9.0; Dyre,
 -- 2026-11-12): "Threat Indicators: Nameplates" (the threat view and the
 -- plate labels), "Threat Indicators: Target Frame", "Threat Indicators:
 -- Sounds" (red, losing, solo), "Group Warnings" (pull bars, the countdown,
@@ -122,7 +122,7 @@ end
 
 -- Taint (a player's error, 2026-11-19: Blizzard's "Status Text" setting
 -- failed with "attempt to compare a secret number value (execution tainted by
--- 'DyresToolkit')"; John chose this fix): the settings list pools its row
+-- 'DyresToolkit')"; Dyre chose this fix): the settings list pools its row
 -- frames and shares them with Blizzard's own settings, so code here never
 -- replaces a method or writes a field on them and leaves no function of ours
 -- there (no getSelectionTextFunc). It adds secure hooks only: Blizzard's setup
@@ -253,10 +253,10 @@ function DTT.InitializeGroupSettings()
     if not category then
         return
     end
-    -- Four sections, then Tank Tools (John, 2026-11-12: "Group warnings has
+    -- Four sections, then Tank Tools (Dyre, 2026-11-12: "Group warnings has
     -- everything all mixed up; a kitchen sink of settings."). The threat
     -- view sets the labels of both kinds and the sounds: first.
-    -- Each feature section starts with its own Enable, on by default (John,
+    -- Each feature section starts with its own Enable, on by default (Dyre,
     -- 2026-11-15: "first option under 'Threat Indicators: Nameplates' should
     -- be an enable check-box, on by default"). The two label switches keep
     -- their saved keys.
@@ -304,7 +304,7 @@ function DTT.InitializeGroupSettings()
     Checkbox("DYRE_PULL_BARS", "Pull bars under nameplates", "pullBars", true,
         "Shows a thin threat bar for each party member under enemy nameplates while you tank in a party.",
         DTT.RefreshThreat)
-    -- Only Dyre's own display; sending has no setting (John,
+    -- Only Dyre's own display; sending has no setting (Dyre,
     -- 2026-11-11, read the old "Auto" as the send path).
     Checkbox("DYRE_PULL_DISPLAY", "Dyre's countdown on screen", "pullDisplay", true,
         "Shows Dyre's big pull countdown on screen when no boss mod shows one.", DTT.ApplyPullDisplay)
@@ -326,7 +326,7 @@ function DTT.InitializeGroupSettings()
         "Shows the tank button bar.", DTT.RefreshBar)
     Dropdown("DYRE_TANK_BAR_MODE", "Tank button bar", "barMode", DTT.BAR_MODES, BAR_LABELS,
         "Auto shows the tank button bar only while you tank, and Always and Never force it.", DTT.RefreshBar)
-    -- Row or column (Toolkit 2.18.0's button bars; John, 2026-11-27), greyed
+    -- Row or column (Toolkit 2.18.0's button bars; Dyre, 2026-11-27), greyed
     -- while Tank Tools is off. An older Toolkit: no row, the bar stays a row.
     if DTT.HasBarLayout() and type(ns.toolkit.AddBarLayoutSetting) == "function" then
         ns.toolkit.AddBarLayoutSetting(category, layout, DTT.TankBarWidget(), {

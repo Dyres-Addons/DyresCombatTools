@@ -28,7 +28,7 @@ A new AddOn folder needs a full client restart, not `/reload`.
       or swing timer; `/dtt` is the Toolkit's and `/dct` is unknown; Options > AddOns > Dyre's
       AddOns has no Threat and Combat Tools page.
 - [ ] Same setup: no "Binding ... was attempted to be loaded more than
-      once" LUA_WARNING at load (DCT ships no Bindings.xml since John's
+      once" LUA_WARNING at load (DCT ships no Bindings.xml since Dyre's
       2026-11-26 check found nine of them), and Key Bindings > AddOns shows
       the tank rows once, under the Toolkit's header.
 - [ ] Without Dyre's Toolkit: one chat line, "needs Dyre's Toolkit 2.16.0 or
@@ -125,9 +125,9 @@ Ported from Dyre's Tank Tools' checklist; none is checked in client yet.
       first: both would show labels and bind the same keys.
 - [ ] Options > AddOns > Dyre's AddOns > Threat and Combat Tools shows, in order, "Threat Indicators:
       Nameplates", "Threat Indicators: Target Frame", "Threat Indicators:
-      Sounds", "Group Warnings", and "Tank Tools" (John, 2026-11-12), each
+      Sounds", "Group Warnings", and "Tank Tools" (Dyre, 2026-11-12), each
       with only its own settings. Each section's first setting is
-      "Enable", ticked (John, 2026-11-15). Untick each one in turn: Sounds,
+      "Enable", ticked (Dyre, 2026-11-15). Untick each one in turn: Sounds,
       no threat sounds in a group while the labels still change color;
       Group Warnings, no pull bars, no countdown on screen, no pet taunt
       warning; Tank Tools, no bar, also with `/dyre unlock`, while
@@ -174,7 +174,7 @@ Ported from Dyre's Tank Tools' checklist; none is checked in client yet.
       message box and the chat line; none solo or as the Tank role.
 - [ ] Solo with Growl already on autocast, form a group (also inside an
       instance, as Ruins of Larderon): the message box and the chat line
-      within about 2 seconds, without touching Growl (John found it missing,
+      within about 2 seconds, without touching Growl (Dyre found it missing,
       2026-11-25; the fix confirmed in client the same day).
 - [ ] Warlock with the Voidwalker's Torment on autocast: the same.
 - [ ] `/dyre unlock` on a Warlock: the sample says "Torment and Suffering
@@ -184,11 +184,11 @@ Ported from Dyre's Tank Tools' checklist; none is checked in client yet.
       yields through "warn:petTaunt").
 - [ ] `/dyre unlock` shows the sample message box to move.
 
-#### Focus lines (Forever; John, 2026-11-12)
+#### Focus lines (Forever; Dyre, 2026-11-12)
 
 - [x] `/focus [@mouseover,harm,nodead][@focus,noharm][@focus,dead]` by
       hand: no focus, the target or mouseover becomes the focus; a live
-      focus stays (John, in client).
+      focus stays (Dyre, in client).
 - [ ] Mage: "! Polymorph" one mob, kill it, then in the same fight target
       another mob (no mouseover) and press "! Polymorph": it focuses, marks,
       and sheeps the new mob, and its timer shows.
@@ -197,7 +197,7 @@ Ported from Dyre's Tank Tools' checklist; none is checked in client yet.
       button: the focus clears, and the target becomes the new focus. A key
       binding with Shift clears it; without Shift it does not.
 
-#### Taunt probe (Forever first, then Era; John, 2026-11-12)
+#### Taunt probe (Forever first, then Era; Dyre, 2026-11-12)
 
 The probe only counts: it sends nothing to chat or the party and saves
 nothing. `/reload` first, so the counts start at 0.
@@ -238,7 +238,7 @@ On a class with a DoT (Hunter: Serpent Sting), with Dyre's Debuff Tracker.
 - [ ] In a group: note any wrong mob (another player's aura in the 1.5 s).
 - [ ] Era: the first two checks (the aura data reads there).
 
-#### DoT probe (Forever first, then Era; John, 2026-11-16)
+#### DoT probe (Forever first, then Era; Dyre, 2026-11-16)
 
 The question: when your DoT lands, can AddOn code see which mob got it
 (UNIT_AURA for that mob's unit token), in combat? The probe only counts:
@@ -262,7 +262,7 @@ it sends nothing and saves nothing. `/reload` first. Use a class with a DoT
 
 #### Threat (Forever, then Era)
 
-- [x] `/dct debug_threat` in combat in the open world on Forever (John,
+- [x] `/dct debug_threat` in combat in the open world on Forever (Dyre,
       build 70888, 2026-11-11): the target token reads, plate tokens are
       secret except UnitThreatSituation.
 - [ ] `/dct debug_threat` in combat in a dungeon on Forever, with an enemy
@@ -302,7 +302,7 @@ it sends nothing and saves nothing. `/reload` first. Use a class with a DoT
       again: your pick is back.
 - [ ] After the update from an earlier 2.9.0 test build with "Warning
       sound (orange)" turned off: it shows None.
-- [ ] Defaults with Dyre's Sounds 1.5.0 (John, 2026-11-11): "Alert sound
+- [ ] Defaults with Dyre's Sounds 1.5.0 (Dyre, 2026-11-11): "Alert sound
       (red)" shows "Dyre's Alerts: Bell buzz" and the alarm plays
       it; "Warning sound (orange)" shows "Dyre's Alerts: Cartoon shake"
       and LOSING plays it. A save from an earlier test build that had the
@@ -317,12 +317,12 @@ it sends nothing and saves nothing. `/reload` first. Use a class with a DoT
 - [ ] The two label size sliders show "100%" and a gold mark at 100; at
       200% the icon and text are twice as big, at 50% half, at once, also in
       combat; the gap to the bar and the px offsets stay the same on screen;
-      the text stays sharp (not blurred) at 200%. Seen (John, Forever,
+      the text stays sharp (not blurred) at 200%. Seen (Dyre, Forever,
       2026-11-13, screenshot: a large nameplate label left of the bar, the
       target label at its default size): "The adjustable size font scales
       well enough, I think it looks fine." The size range and combat are not
       noted as checked.
-- [ ] Label left of each enemy nameplate's bar by default (2.9.1; John,
+- [ ] Label left of each enemy nameplate's bar by default (2.9.1; Dyre,
       2026-11-14), not on the mob's name, and DIES right of the bar; Right,
       Above, and Below in the settings move it. A character saved before
       2.9.1 with Right moves to Left once. The target's label sits
@@ -332,7 +332,7 @@ it sends nothing and saves nothing. `/reload` first. Use a class with a DoT
       Fury, Defensive Stance, or forced):
       green while you tank, yellow while another has more threat, red when a
       mob leaves you.
-- [ ] Tank view, a pack pull (John, 2026-11-25: a siren on almost every
+- [ ] Tank view, a pack pull (Dyre, 2026-11-25: a siren on almost every
       pull): no siren at the pull; mobs not yet on you show yellow PULLING,
       then green. A mob that goes to another player with more threat turns
       red with the siren. Right after a pull, `/dct debug_threat` lists
@@ -342,7 +342,7 @@ it sends nothing and saves nothing. `/reload` first. Use a class with a DoT
       point), blue for a mob another Tank-role player or raid main tank holds.
 - [ ] DPS view: green below the tank, yellow at 80% of the pull point on
       your target and its nameplate (no sound), orange above the tank,
-      red with aggro (John, 2026-11-13). In a group, green or yellow to orange plays "Warning sound
+      red with aggro (Dyre, 2026-11-13). In a group, green or yellow to orange plays "Warning sound
       (orange)" once; orange to red plays "Alert sound (red)". A mob first
       seen already orange plays nothing. Text to Speech says "High threat".
 - [ ] In a raid as the tank: no frame rate drop from the group threat read.
@@ -360,12 +360,12 @@ it sends nothing and saves nothing. `/reload` first. Use a class with a DoT
 - [ ] `/dct debug` names the view and why. Auto changes on a role change
       and a form or stance change, at once, and the tank bar agrees (it
       only hides 30 s later).
-- [ ] Paladin (John's bug, 2026-11-11): Righteous Fury on, the shield shows
+- [ ] Paladin (Dyre's bug, 2026-11-11): Righteous Fury on, the shield shows
       and a mob on you is green; Righteous Fury off, the crossed swords show
       and a mob on you is red. Protection talents alone do not change it.
 - [ ] Warrior: Defensive Stance gives the shield; Battle or Berserker
       Stance gives the crossed swords.
-- [ ] Paladin with Righteous Fury, solo, a long fight (John's bug,
+- [ ] Paladin with Righteous Fury, solo, a long fight (Dyre's bug,
       2026-11-11: green turned red at 100% after a few swings): the label
       stays green; then `/dct debug_threat`: "righteous fury reads combat:"
       shows what the game gave in combat (nil proves the cause) and
@@ -376,7 +376,7 @@ it sends nothing and saves nothing. `/reload` first. Use a class with a DoT
       "aura secret" says false in combat, else when combat ends. Out of
       combat, click it off: the crossed swords show at once (if they do
       not, ShouldSpellAuraBeSecret says true out of combat too; report it).
-- [ ] Druid, in combat (John's test, 2026-11-11): Bear Form gives the
+- [ ] Druid, in combat (Dyre's test, 2026-11-11): Bear Form gives the
       shield, caster or Cat Form the crossed swords, at once each time.
       Warrior, in combat: Defensive Stance and Battle Stance switch at once.
 - [ ] Where values are secret: the percent shows in white, the icon still
@@ -436,7 +436,7 @@ it sends nothing and saves nothing. `/reload` first. Use a class with a DoT
       DBM bar or text shows. Does DBM's countdown voice still play? Turn the
       DBM option off again: the next pull after a /reload or a group change
       is DBM's again, with the game's numbers.
-- [ ] DBM and BigWigs both loaded (John's setup), DBM's bar off: Dyre's
+- [ ] DBM and BigWigs both loaded (Dyre's setup), DBM's bar off: Dyre's
       countdown stays hidden (BigWigs shows its own).
 - [ ] With DBM (its bar on) or BigWigs loaded: Dyre's countdown never shows; theirs
       shows; the game's countdown is as they leave it.

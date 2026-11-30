@@ -113,7 +113,7 @@ DTT.PET_TAUNT_SAMPLES = {
     WARLOCK = {{3716, "Torment"}, {17735, "Suffering"}},
 }
 
--- The layout-mode sample for your class (John, 2026-11-27: a Warlock saw
+-- The layout-mode sample for your class (Dyre, 2026-11-27: a Warlock saw
 -- "Growl"), worded as the live warning.
 function DTT.PetTauntSample()
     local names = {}
@@ -199,10 +199,10 @@ local EVENTS = {"PLAYER_ENTERING_WORLD", "GROUP_ROSTER_UPDATE", "UNIT_PET", "PET
     "PLAYER_REGEN_ENABLED", "PLAYER_REGEN_DISABLED"}
 local OPTIONAL_EVENTS = {"PLAYER_ROLES_ASSIGNED"}
 
--- A group formed (John, found in client 2026-11-25: Growl already on
+-- A group formed (Dyre, found in client 2026-11-25: Growl already on
 -- autocast, a group formed, no warning until Growl was clicked off and on):
 -- the group, role, or pet bar can be not ready at the first event, and
--- nothing fires later while autocast stays on (John confirmed, then asked
+-- nothing fires later while autocast stays on (Dyre confirmed, then asked
 -- for 2 s "to be safe"). So these events check now and
 -- once more RECHECK_DELAY seconds later (one-shot; a newer event replaces it).
 local RECHECK_DELAY = 2

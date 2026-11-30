@@ -161,7 +161,7 @@ test("the first login copies this character's settings from DyresToolkitCharDB, 
             "petTaunt", "barMode", "pullDisplay", "pullTick", "pullGo", "pull"}) do
         equal(db[key], TOOLKIT_SAVE[key], key)
     end
-    -- The nameplate label's base doubled (John, 2026-11-27): the Toolkit's
+    -- The nameplate label's base doubled (Dyre, 2026-11-27): the Toolkit's
     -- 150% is the same look at 75%.
     equal(db.plateScale, TOOLKIT_SAVE.plateScale / 2, "plateScale, on the new base")
     equal(db.markerOrder[1], 7, "marker order")
@@ -372,7 +372,7 @@ test("another AddOn with /dct: DCT says so once at login and names the settings 
     equal(line:find("tanktools", 1, true), nil, "no backup command to offer")
 end)
 
--- Button bars (Toolkit 2.18.0, BAR_LAYOUT_VERSION 1; John, 2026-11-27).
+-- Button bars (Toolkit 2.18.0, BAR_LAYOUT_VERSION 1; Dyre, 2026-11-27).
 local ORIENTATION = "DYRE_DYRESCOMBATTOOLS_TANKBAR_ORIENTATION"
 
 local function FirstShown(state)
@@ -419,7 +419,7 @@ test("tank bar: a row or a column through the Toolkit's button bars, saved, with
     equal(row.predicates[1](), false, "greyed while Tank Tools is off")
 end)
 
--- Bar opacity (Toolkit 2.19.0, BAR_OPACITY_VERSION 1; John, 2026-11-27): the
+-- Bar opacity (Toolkit 2.19.0, BAR_OPACITY_VERSION 1; Dyre, 2026-11-27): the
 -- Toolkit adds both rows under Layout and sets the bar's alpha; DCT only shows
 -- and hides the bar, so the two do not fight.
 test("tank bar: the Toolkit's opacity rows, greyed with Tank Tools, and DCT keeps its show rule", function()
