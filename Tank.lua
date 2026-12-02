@@ -503,7 +503,7 @@ end
 -- Commands ---------------------------------------------------------------------------
 
 local USAGE = "Use /dct (settings), /dct pull [seconds], /dct reset, /dct swing_reset, /dct debug, "
-    .. "/dct debug_threat, /dct debug_taunts, /dct debug_dots, or /dct debug_swing."
+    .. "/dct debug_threat, /dct debug_taunts, /dct debug_dots, /dct debug_swing, or /dct probe_arat [on|off]."
 local UNAVAILABLE = "The threat labels and tank tools are off on this client: "
 
 -- /dct words. "" opens the settings. The swing timer's words (swing_reset,

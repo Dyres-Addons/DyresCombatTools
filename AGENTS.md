@@ -823,6 +823,30 @@ right after the saved settings load, so it works without the threat API.
   in client): no zone. NOT CHECKED IN CLIENT: the rule assumes Era's
   behavior (a late cast pushes the next Auto Shot back, not a timer reset);
   Dyre's Hunter was level 18 (TESTING.md has the probe).
+- `/dct probe_arat on` and `off`, no word toggles: the auto ranged attack
+  timing probe (any ranged weapon, Auto Shot too; Dyre named it, named as the family's other probes;
+  Dyre, 2026-12-01: "Yes, add the probe", after apancy
+  on CurseForge asked for a wand "stand still" zone): the hold-still zone is
+  Hunter-only (`HoldWanted`: Auto Shot known), because only Auto Shot's
+  timing is known. The probe finds the wand's: while on (session only),
+  `Swing.ProbeLog` writes each ranged PLAYER_SWING with the gap since the
+  last, each PLAYER_STARTED/STOPPED_MOVING, the player's UNIT_SPELLCAST_
+  SUCCEEDED/FAILED/FAILED_QUIET/INTERRUPTED (spell ID), and
+  START/STOP_AUTOREPEAT_SPELL, each with its time since the last ranged
+  swing. The cast events are registered only while it is on (auto-repeat
+  start and stop always are: the wand cue uses them). Result (Dyre's
+  Warlock, 2026-12-01, TESTING.md): any move stops a wand's Shoot, and it
+  starts again only when pressed (Dyre: "I pressed it"). So no wand zone.
+- SHOOT STOPPED (Dyre, 2026-12-01: "Yes, build it"): with a wand (subclass
+  19, Auto Shot not known), `hold` on and Show not Off, a
+  STOP_AUTOREPEAT_SPELL while moving, at most `Swing.WAND_STOP_WINDOW`
+  (0.2 s) after PLAYER_STARTED_MOVING, in combat, with a live enemy target
+  (`Hostile`), sets `wandStopped`: the box edge red, the header and the
+  ranged row label "SHOOT STOPPED" in red. START_AUTOREPEAT_SPELL,
+  PLAYER_TARGET_CHANGED, combat's end, an equipment change, or the switch
+  off clears it. A stop while standing (a dead target, your own stop) is no
+  cue. The setting row is "Hold still cues" (was "Auto Shot: hold still
+  zone"; same key `hold`, same variable).
 - `/dyre debug_swing` (APIs, settings, each check and its answer, the state,
   the weapon subclass, near) and `/dyre swing_reset`.
 - Reference AddOns, facts only (no license in either, never copy code):

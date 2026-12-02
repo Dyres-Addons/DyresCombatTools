@@ -115,6 +115,9 @@ Profile: copy, export, and import it on Dyre's Toolkit's own settings page.
   DEAD ZONE, TOO CLOSE, or TOO FAR.
 - Hunters: the red "hold still" zone of Auto Shot, and orange clip zones for
   Aimed Shot and Sniper Shot, with your haste.
+- Wands: moving stops your wand's Shoot until you press it again, so when a
+  move in combat stops it, the box turns red and says SHOOT STOPPED until you
+  shoot again. "Hold still cues" turns this and the Hunter zone off.
 - Only bars in use: the frame grows and shrinks with the swings you use.
 - Show it in combat (the default), always, or never. Two themes, size and
   width, and opacity in and out of combat.
@@ -130,6 +133,7 @@ Profile: copy, export, and import it on Dyre's Toolkit's own settings page.
 | `/dct reset` | Puts the tank button bar back in its first place |
 | `/dct swing_reset` | Puts the swing timer back in its default place |
 | `/dct debug`, `/dct debug_threat`, `/dct debug_taunts`, `/dct debug_dots`, `/dct debug_swing` | Diagnostics |
+| `/dct probe_arat [on or off]` | Turns the auto ranged attack timing probe on or off (no word: toggles it): chat lines for each ranged shot (a wand's Shoot, Auto Shot, or another ranged weapon), each move, and each cast, with their times |
 
 If another AddOn also uses `/dct`, DCT says so at login; the settings are
 always in Options > AddOns > Dyre's AddOns > Threat and Combat Tools. Move the

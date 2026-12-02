@@ -449,6 +449,41 @@ test("tank bar: the Toolkit's opacity rows, greyed with Tank Tools, and DCT keep
     equal(bar:IsShown(), true, "0% in combat changes the alpha, not DCT's show rule")
 end)
 
+-- A CurseForge player (on MTF, 2026-12-01): the opacity sliders "seem to be
+-- resetting or not saving". The Toolkit saves them in the bar's store
+-- (db.bar.opacityIn and opacityOut); SanitizeDB keeps db.bar whole, so DCT
+-- keeps them (Dyre, 2026-12-01: "Yes, fix all four"; DCT had no bug).
+test("tank bar: the opacity values survive the repair, a profile copy, and a reload, and show in and out of combat", function()
+    local state = fixture({db = {barMode = "always"}})
+    if not (state.toolkit.BAR_LAYOUT_VERSION and state.toolkit.BAR_OPACITY_VERSION) then
+        return
+    end
+    state.settings.DYRE_DYRESCOMBATTOOLS_TANKBAR_OPACITY_OUT:SetValue(40)
+    state.settings.DYRE_DYRESCOMBATTOOLS_TANKBAR_OPACITY_IN:SetValue(0)
+    local db = state.env.DyresCombatToolsCharDB
+    equal(db.bar.opacityOut, 40, "saved in DCT's own settings")
+    equal(db.bar.opacityIn, 0)
+    local clean = state.ns.SanitizeDB(db)
+    equal(clean.bar.opacityOut, 40, "the repair keeps it")
+    equal(clean.bar.opacityIn, 0, "the repair keeps 0")
+    local copy = state.ns.SanitizeDB({bar = {opacityOut = 40, opacityIn = 0}})
+    equal(copy.bar.opacityOut, 40, "a profile part keeps it")
+    equal(copy.bar.opacityIn, 0)
+    -- A /reload: a new client with the same save.
+    local again = fixture({db = {barMode = "always", bar = {opacityOut = 40, opacityIn = 0}}})
+    local saved = again.env.DyresCombatToolsCharDB
+    equal(saved.bar.opacityOut, 40, "kept over a reload")
+    equal(saved.bar.opacityIn, 0, "kept over a reload")
+    equal(again.settings.DYRE_DYRESCOMBATTOOLS_TANKBAR_OPACITY_OUT:GetValue(), 40, "the slider shows it")
+    equal(again.settings.DYRE_DYRESCOMBATTOOLS_TANKBAR_OPACITY_IN:GetValue(), 0, "the slider shows it")
+    local bar = again.ns.TankBarWidget()
+    equal(bar:GetAlpha(), 0.4, "out of combat: 40%")
+    again.enterCombat()
+    equal(bar:GetAlpha(), 0, "in combat: 0%")
+    again.leaveCombat()
+    equal(bar:GetAlpha(), 0.4, "out of combat again")
+end)
+
 test("tank bar: an older Toolkit keeps the row layout and shows no Layout row", function()
     local state = fixture({noLogin = true, db = {barMode = "always"}})
     state.toolkit.BAR_LAYOUT_VERSION = nil

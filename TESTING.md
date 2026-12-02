@@ -76,6 +76,29 @@ prints the checks and the state; `/dct swing_reset` puts the frame back.
 - [ ] Warrior or Rogue with a bow, gun, crossbow, or thrown weapon: RANGE and
       TOO FAR; TOO CLOSE in the dead zone. Wand user: RANGE and TOO FAR, never
       a dead zone. Change weapons: the right check follows (`/dct debug_swing`).
+- [ ] Auto ranged attack timing probe, arat (Forever, Warlock or Mage with a
+      wand; 2026-12-01): does a
+      wand have a "stand still" window, and how long is it? `/dct probe_arat
+      on`, target a training dummy, start Shoot. Stand still for 5 shots: note
+      the "gap" (the normal time between shots). Then, for each of these,
+      move (one short strafe) at about the given time after a "wand ranged
+      swing" line, 3 times each: early (+0.2 s), middle (half the gap), late
+      (0.3 s before the next shot), and through the shot (start 0.3 s before,
+      keep moving 1 s). Compare each next gap with the normal one; note any
+      "cast failed" or "cast interrupted" line and "auto-repeat off". Copy the
+      chat lines (or the chat log) to the developer. `/dct probe_arat off` turns
+      it off. Do the same once on a Hunter with Auto Shot to compare with the
+      known 0.5 s window. Result (Dyre's Warlock, 2026-12-01): a wand's
+      swing is 1.48 s and shots come 1.51 to 1.62 s apart; any move stops
+      Shoot ("auto-repeat off" 0.05 to 0.09 s after "move start", early in
+      the bar too, and a shot in its wind-up is interrupted); Shoot starts
+      only when pressed again; the first shot comes about 0.6 s after.
+- [ ] SHOOT STOPPED (Forever, Warlock or Mage with a wand): in combat with an
+      enemy target, start Shoot, then strafe: the box turns red and says
+      SHOOT STOPPED, and the ranged row's label too. It stays after you stop
+      moving and goes when you press Shoot, change target, or leave combat.
+      Stop Shoot yourself while standing, or let the target die: no cue.
+      "Hold still cues" off: no cue. Classic Era: the same on the range box.
 - [ ] Turn "Range box" off: no state text, the theme's edge; `/dct
       debug_swing` says "swing checks: none". Theme "Tactical black and red":
       flat bars, thin red edge. Width, size, and opacity sliders apply at once.

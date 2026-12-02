@@ -72,6 +72,17 @@ Swing.MELEE_PROBES = {HUNTER = {2974}}
 -- on Classic Era: Bows 2, Guns 3, Thrown 16, Crossbow 18, Wand 19).
 Swing.RANGED_BY_SUBCLASS = {[2] = 2480, [3] = 7918, [16] = 2764, [18] = 7919, [19] = 5019}
 Swing.WAND = 19
+-- A wand's Shoot ends when you move, anywhere in the bar, and starts again
+-- only when you press it (Dyre's /dct probe_arat on his Warlock, Forever,
+-- 2026-12-01: "auto-repeat off" 0.05 to 0.09 s after "move start", at +0.6
+-- and +1.3 s of a 1.48 s swing; Dyre: "I pressed it"). So a wand gets no
+-- hold-still zone: a move outside one would not be safe. It gets SHOOT
+-- STOPPED (Dyre, 2026-12-01: "Yes, build it"): an auto-repeat stop this
+-- soon after a move start, in combat, with a live enemy target, turns the
+-- box red with that text until Shoot starts again, the target changes, or
+-- combat ends. A stop while standing (a dead target, your own stop) is no cue.
+Swing.WAND_STOP_WINDOW = 0.2
+Swing.WAND_STOPPED_TEXT = "SHOOT STOPPED"
 Swing.RANGED_SLOT = 18
 -- Index 3 of CheckInteractDistance: about 10 yards.
 Swing.NEAR_INDEX = 3
@@ -361,6 +372,7 @@ local probes = {}
 local shown, pending, settleTimer
 local lastMelee, meleeTimer
 local holding, moving, holdTimers = false, false, {}
+local wandStopped, moveStartAt = false, nil
 -- The ranged bar restarted by a melee swing (grey until the next shot).
 local rangedReset = false
 local RESET_COLOR = {0.55, 0.55, 0.55}
@@ -417,6 +429,16 @@ end
 
 local function HoldWanted()
     return DB().hold and Swing.Known(Swing.AUTO_SHOT) ~= nil
+end
+
+-- The wand cue shares the hold-still switch; never with Auto Shot known.
+local function WandCueWanted()
+    return DB().hold and DB().show ~= "off" and Swing.Known(Swing.AUTO_SHOT) == nil
+        and Swing.RangedSubclass() == Swing.WAND
+end
+
+function Swing.WandStopped()
+    return wandStopped
 end
 
 -- Range checks -----------------------------------------------------------------------
@@ -739,6 +761,9 @@ local function PlaceHold()
 end
 
 local function RowLabel(swingType)
+    if swingType == 2 and wandStopped then
+        return Swing.WAND_STOPPED_TEXT
+    end
     if swingType == 2 and holding then
         return moving and "STOP" or "HOLD STILL"
     end
@@ -754,7 +779,7 @@ local function PaintRows()
             local color = (swingType == 2 and rangedReset) and RESET_COLOR or theme.bars[swingType]
             row.bar:SetStatusBarColor(color[1], color[2], color[3], 1)
             row.label:SetText(RowLabel(swingType))
-            if swingType == 2 and holding then
+            if swingType == 2 and (holding or wandStopped) then
                 row.label:SetTextColor(RED[1], RED[2], RED[3])
             else
                 row.label:SetTextColor(1, 1, 1)
@@ -816,11 +841,15 @@ function Paint()
     if state then
         border = Swing.GOOD[state] and GREEN or RED
     end
+    local text = state and Swing.STATE_TEXT[state] or ""
+    if wandStopped then
+        border, text = RED, Swing.WAND_STOPPED_TEXT
+    end
     widget.box:SetBackdropColor(theme.background[1], theme.background[2], theme.background[3],
         theme.background[4])
     widget.box:SetBackdropBorderColor(border[1], border[2], border[3], 1)
-    widget.header:SetText(state and Swing.STATE_TEXT[state] or "")
-    if state then
+    widget.header:SetText(text)
+    if state or wandStopped then
         widget.header:SetTextColor(border[1], border[2], border[3])
     else
         widget.header:SetTextColor(theme.text[1], theme.text[2], theme.text[3])
@@ -897,6 +926,23 @@ end
 local function EnterHold()
     holding = true
     PaintRows()
+end
+
+local function SetWandStopped(on)
+    on = on == true
+    if wandStopped ~= on then
+        wandStopped = on
+        Paint()
+    end
+end
+
+-- STOP_AUTOREPEAT_SPELL: a wand's Shoot ended. A cue only when a move just
+-- started, in combat, with a live enemy target.
+local function OnAutoRepeatStop()
+    if WandCueWanted() and InCombat() and moving and moveStartAt
+            and Now() - moveStartAt <= Swing.WAND_STOP_WINDOW and Hostile() then
+        SetWandStopped(true)
+    end
 end
 
 local function StartBar(row, duration)
@@ -1060,9 +1106,94 @@ function Swing.Rows()
     return rows
 end
 
+-- The auto ranged attack timing probe, arat (Dyre named it: it logs any
+-- ranged weapon, Auto Shot too; /dct probe_arat on and off, as the family's other
+-- probes; Dyre, 2026-12-01: "Yes, add the probe", after a CurseForge player
+-- asked for a wand "stand still" zone).
+-- Nobody has checked in client when moving delays a wand shot on Forever,
+-- so this logs to chat, while on, each ranged swing (and the gap since the
+-- last), each start and stop of moving, the player's casts that succeed,
+-- fail, or are interrupted, and auto-repeat start and stop, each with its
+-- time since the last ranged swing. Off at login; never saved. Events
+-- only: the cast events are registered only while it is on.
+-- (Auto-repeat start and stop are always registered: the wand cue uses them.)
+Swing.PROBE_EVENTS = {"UNIT_SPELLCAST_SUCCEEDED", "UNIT_SPELLCAST_FAILED", "UNIT_SPELLCAST_FAILED_QUIET",
+    "UNIT_SPELLCAST_INTERRUPTED"}
+local probeOn, probeSwingAt = false, nil
+local PROBE_WORDS = {
+    UNIT_SPELLCAST_SUCCEEDED = "cast done", UNIT_SPELLCAST_FAILED = "cast failed",
+    UNIT_SPELLCAST_FAILED_QUIET = "cast failed (quiet)", UNIT_SPELLCAST_INTERRUPTED = "cast interrupted",
+    START_AUTOREPEAT_SPELL = "auto-repeat on", STOP_AUTOREPEAT_SPELL = "auto-repeat off",
+    PLAYER_STARTED_MOVING = "move start", PLAYER_STOPPED_MOVING = "move stop",
+}
+
+local function ProbeNumber(value)
+    if IsSecret(value) then
+        return "secret"
+    end
+    return type(value) == "number" and string.format("%.2f", value) or tostring(value)
+end
+
+local function ProbeSince()
+    return probeSwingAt and ("+" .. string.format("%.2f", Now() - probeSwingAt)) or "-"
+end
+
+function Swing.ProbeLog(event, ...)
+    if not probeOn then
+        return
+    end
+    if event == "PLAYER_SWING" then
+        local duration, swingType = ...
+        if IsSecret(swingType) or swingType ~= 2 then
+            return
+        end
+        local now = Now()
+        local gap = probeSwingAt and string.format("%.2f", now - probeSwingAt) or "-"
+        probeSwingAt = now
+        ns.Report("probe_arat ranged swing " .. ProbeNumber(duration) .. " s, gap " .. gap .. " s")
+        return
+    end
+    local words = PROBE_WORDS[event]
+    if not words then
+        return
+    end
+    local line = "probe_arat " .. ProbeSince() .. " " .. words
+    if event:find("^UNIT_SPELLCAST") then
+        local unit, _, spellID = ...
+        if unit ~= "player" then
+            return
+        end
+        local id = (not IsSecret(spellID) and type(spellID) == "number") and string.format("%d", spellID)
+        line = line .. " spell " .. (id or ProbeNumber(spellID))
+    end
+    ns.Report(line)
+end
+
+function Swing.ProbeOn()
+    return probeOn
+end
+
+function Swing.SetProbe(on)
+    probeOn, probeSwingAt = on and true or false, nil
+    if events then
+        for _, event in ipairs(Swing.PROBE_EVENTS) do
+            if EventExists(event) then
+                if not probeOn then
+                    events:UnregisterEvent(event)
+                elseif event:find("^UNIT_") and type(events.RegisterUnitEvent) == "function" then
+                    events:RegisterUnitEvent(event, "player")
+                else
+                    events:RegisterEvent(event)
+                end
+            end
+        end
+    end
+end
+
 -- Events ---------------------------------------------------------------------------------
 
 local function OnEvent(_, event, ...)
+    Swing.ProbeLog(event, ...)
     if event == "PLAYER_SWING" then
         Swing.OnSwing(...)
     elseif event == "SPELL_RANGE_CHECK_UPDATE" then
@@ -1071,14 +1202,23 @@ local function OnEvent(_, event, ...)
         for _, probe in pairs(probes) do
             probe.inRange = nil
         end
+        SetWandStopped(false)
         Swing.Evaluate()
     elseif event == "PLAYER_REGEN_DISABLED" or event == "PLAYER_REGEN_ENABLED" then
         inCombat = event == "PLAYER_REGEN_DISABLED"
+        if not inCombat then
+            wandStopped = false
+        end
         if not inCombat and not Unlocked() then
             ClearBars()
         end
         Swing.Refresh()
+    elseif event == "START_AUTOREPEAT_SPELL" then
+        SetWandStopped(false)
+    elseif event == "STOP_AUTOREPEAT_SPELL" then
+        OnAutoRepeatStop()
     elseif event == "PLAYER_EQUIPMENT_CHANGED" then
+        wandStopped = false
         ohSeen, lastRanged, rangedReset = false, nil, false
         Swing.SetupProbes()
         Swing.Refresh()
@@ -1088,6 +1228,9 @@ local function OnEvent(_, event, ...)
         Swing.Evaluate()
     elseif event == "PLAYER_STARTED_MOVING" or event == "PLAYER_STOPPED_MOVING" then
         moving = event == "PLAYER_STARTED_MOVING"
+        if moving then
+            moveStartAt = Now()
+        end
         if holding then
             PaintRows()
         end
@@ -1096,7 +1239,7 @@ end
 
 local EVENTS = {"PLAYER_SWING", "SPELL_RANGE_CHECK_UPDATE", "PLAYER_TARGET_CHANGED", "PLAYER_REGEN_DISABLED",
     "PLAYER_REGEN_ENABLED", "PLAYER_EQUIPMENT_CHANGED", "SPELLS_CHANGED", "PLAYER_STARTED_MOVING",
-    "PLAYER_STOPPED_MOVING"}
+    "PLAYER_STOPPED_MOVING", "START_AUTOREPEAT_SPELL", "STOP_AUTOREPEAT_SPELL"}
 
 local function CheckAPIs()
     Swing.barsAvailable = EventExists("PLAYER_SWING") and type(C_DurationUtil) == "table"
@@ -1110,6 +1253,9 @@ end
 function ns.RefreshSwing()
     if not widget then
         return
+    end
+    if not WandCueWanted() then
+        wandStopped = false
     end
     ApplyTheme()
     Swing.SetupProbes()
@@ -1212,8 +1358,8 @@ function ns.AddSwingSettings(pageCategory, pageLayout)
         "Shows only the bars you are using, and the frame grows and shrinks to fit.")
     Checkbox("DYRE_SWING_RANGE", "Range box", "range", true,
         "Colors the box around the bars green in range and red out of range, with the range state as text.")
-    Checkbox("DYRE_SWING_HOLD", "Auto Shot: hold still zone", "hold", true,
-        "Hunters: colors the end of the ranged bar red, where moving delays your Auto Shot.")
+    Checkbox("DYRE_SWING_HOLD", "Hold still cues", "hold", true,
+        "Shows when moving delays a Hunter's Auto Shot, or when moving stops your wand.")
     Checkbox("DYRE_SWING_CLIP", "Auto Shot: clip zones", "clip", true,
         "Hunters: colors the part of the ranged bar orange where Aimed Shot or Sniper Shot delays your next Auto Shot.")
     Dropdown("DYRE_SWING_THEME", "Theme", "theme", Swing.THEME_KEYS, Swing.THEME_LABELS, "gold",
@@ -1251,14 +1397,21 @@ function Swing.ReportDebug()
     end
     ns.Report("swing state=" .. tostring(shown) .. " now=" .. tostring(Swing.CurrentState()) .. " deadZone="
         .. tostring(Swing.deadZone == true) .. " rangedSubclass=" .. tostring(Swing.RangedSubclass()) .. " near="
-        .. tostring(Hostile() and Near()))
+        .. tostring(Hostile() and Near()) .. " wandStopped=" .. tostring(wandStopped))
 end
 
 function ns.HandleSwingCommand(message)
-    local command = type(message) == "string" and message:match("^%s*(%S*)%s*$")
-    command = command and command:lower()
+    local command = type(message) == "string" and message:match("^%s*(.-)%s*$")
+    command = command and command:lower():gsub("%s+", " ")
     if command == "debug_swing" then
         Swing.ReportDebug()
+        return true
+    elseif command == "probe_arat" or command == "probe_arat on" or command == "probe_arat off" then
+        -- on, off, or with no word a toggle (Dyre, 2026-12-01).
+        local on = command == "probe_arat on" or (command == "probe_arat" and not probeOn)
+        Swing.SetProbe(on)
+        ns.Report(on and ("probe_arat on: shoot a training dummy and move at different points of the ranged bar."
+            .. " /dct probe_arat off turns it off.") or "probe_arat off.")
         return true
     elseif command == "swing_reset" then
         if widget then

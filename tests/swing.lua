@@ -368,6 +368,132 @@ test("swing: no hold-still zone without Auto Shot (a wand's Shoot)", function()
     equal(row.label.text, "Ranged")
 end)
 
+-- Dyre's probe_arat, 2026-12-01: a move stops a wand's Shoot until pressed
+-- again; Dyre: "Yes, build it" (SHOOT STOPPED).
+test("swing: a wand's Shoot stopped by a move shows SHOOT STOPPED until Shoot starts again", function()
+    local state = SwingFixture({class = "WARLOCK", known = {5019}, subclass = 19})
+    local row = state.swing.Rows()[2]
+    state.units.target = true
+    state.enterCombat()
+    state.fire("START_AUTOREPEAT_SPELL")
+    state.fire("PLAYER_SWING", 1.48, 2)
+    state.advance(0.6)
+    state.fire("PLAYER_STARTED_MOVING")
+    state.advance(0.07)
+    state.fire("STOP_AUTOREPEAT_SPELL")
+    equal(state.swing.WandStopped(), true)
+    equal(state.header(), "SHOOT STOPPED")
+    equal(state.border(), RED)
+    equal(row.label.text, "SHOOT STOPPED")
+    state.fire("PLAYER_STOPPED_MOVING")
+    equal(state.header(), "SHOOT STOPPED", "stays after the move ends")
+    state.fire("START_AUTOREPEAT_SPELL")
+    equal(state.swing.WandStopped(), false, "Shoot pressed again")
+    equal(row.label.text, "Ranged")
+    equal(state.header() == "SHOOT STOPPED", false)
+    -- The target changes, or combat ends: gone.
+    state.fire("PLAYER_STARTED_MOVING")
+    state.fire("STOP_AUTOREPEAT_SPELL")
+    equal(state.swing.WandStopped(), true)
+    state.fire("PLAYER_TARGET_CHANGED")
+    equal(state.swing.WandStopped(), false, "target changed")
+    state.fire("PLAYER_STARTED_MOVING")
+    state.fire("STOP_AUTOREPEAT_SPELL")
+    state.leaveCombat()
+    equal(state.swing.WandStopped(), false, "combat ended")
+end)
+
+test("swing: no SHOOT STOPPED standing still, late after a move, out of combat, no target, off, or for Hunters", function()
+    local state = SwingFixture({class = "WARLOCK", known = {5019}, subclass = 19})
+    state.units.target = true
+    state.enterCombat()
+    state.fire("STOP_AUTOREPEAT_SPELL")
+    equal(state.swing.WandStopped(), false, "standing still: a dead target or your own stop")
+    state.fire("PLAYER_STARTED_MOVING")
+    state.advance(0.3)
+    state.fire("STOP_AUTOREPEAT_SPELL")
+    equal(state.swing.WandStopped(), false, "too long after the move started")
+    state.fire("PLAYER_STOPPED_MOVING")
+    state.units.target = nil
+    state.fire("PLAYER_STARTED_MOVING")
+    state.fire("STOP_AUTOREPEAT_SPELL")
+    equal(state.swing.WandStopped(), false, "no enemy target")
+    state.units.target = true
+    state.settings.DYRE_SWING_HOLD:SetValue(false)
+    state.fire("PLAYER_STARTED_MOVING")
+    state.fire("STOP_AUTOREPEAT_SPELL")
+    equal(state.swing.WandStopped(), false, "the hold-still switch is off")
+    local calm = SwingFixture({class = "WARLOCK", known = {5019}, subclass = 19})
+    calm.units.target = true
+    calm.fire("PLAYER_STARTED_MOVING")
+    calm.fire("STOP_AUTOREPEAT_SPELL")
+    equal(calm.swing.WandStopped(), false, "out of combat")
+    local hunter = SwingFixture({known = {75}, subclass = 2})
+    hunter.units.target = true
+    hunter.enterCombat()
+    hunter.fire("PLAYER_STARTED_MOVING")
+    hunter.fire("STOP_AUTOREPEAT_SPELL")
+    equal(hunter.swing.WandStopped(), false, "Auto Shot: the hold-still zone, not this")
+    local bow = SwingFixture({class = "WARRIOR", known = {}, subclass = 2})
+    bow.units.target = true
+    bow.enterCombat()
+    bow.fire("PLAYER_STARTED_MOVING")
+    bow.fire("STOP_AUTOREPEAT_SPELL")
+    equal(bow.swing.WandStopped(), false, "wands only")
+end)
+
+-- Dyre, 2026-12-01: "Yes, add the probe" (a CurseForge player asked for a
+-- wand "stand still" zone; nobody has checked when moving delays a wand shot).
+test("swing: /dct probe_arat on logs ranged swings, moves, and casts with times, only while on", function()
+    local state = SwingFixture({class = "WARLOCK", known = {5019}, subclass = 19})
+    local slash = state.env.SlashCmdList.DYRESCOMBATTOOLS
+    local frame
+    for _, candidate in ipairs(state.frames) do
+        if candidate.events.PLAYER_SWING then frame = candidate end
+    end
+    assert(frame, "the swing event frame")
+    equal(frame.events.UNIT_SPELLCAST_SUCCEEDED, nil, "off at login: no cast events")
+    state.fire("PLAYER_SWING", 1.5, 2)
+    equal(state.find("probe_arat ranged swing"), nil, "off: nothing logged")
+    slash("probe_arat")
+    contains(state.find("probe_arat on:"), "training dummy")
+    equal(state.swing.ProbeOn(), true, "no word: toggles on")
+    slash("probe_arat")
+    equal(state.swing.ProbeOn(), false, "no word: toggles off")
+    slash("probe_arat  ON")
+    equal(state.swing.ProbeOn(), true, "on, any case and spacing")
+    slash("probe_arat on")
+    equal(state.swing.ProbeOn(), true, "on stays on")
+    equal(frame.events.UNIT_SPELLCAST_SUCCEEDED, true)
+    equal(frame.units.UNIT_SPELLCAST_SUCCEEDED[1], "player", "the player's casts only")
+    equal(frame.events.START_AUTOREPEAT_SPELL, true)
+    state.now = 10
+    state.fire("PLAYER_SWING", 1.5, 2)
+    contains(state.find("probe_arat ranged swing 1.50 s"), "gap - s")
+    state.now = 10.4
+    state.fire("PLAYER_STARTED_MOVING")
+    contains(state.find("probe_arat +0.40 move start"), "move start")
+    state.now = 11.2
+    state.fire("PLAYER_STOPPED_MOVING")
+    state.fire("UNIT_SPELLCAST_SUCCEEDED", "player", "guid", 5019)
+    equal(state.find("spell 5019.00"), nil, "spell IDs print whole")
+    contains(state.find("probe_arat +1.20 cast done"), "cast done spell 5019")
+    state.fire("UNIT_SPELLCAST_FAILED", "player", "guid", 5019)
+    contains(state.find("cast failed spell 5019"), "probe_arat +1.20")
+    state.now = 12.0
+    state.fire("PLAYER_SWING", 1.5, 2)
+    contains(state.find("gap 2.00 s"), "probe_arat ranged swing")
+    state.fire("PLAYER_SWING", 2.0, 0)
+    equal(state.count("probe_arat ranged swing"), 2, "a melee swing is not logged")
+    slash("probe_arat off")
+    equal(state.find("probe_arat off.") ~= nil, true)
+    equal(frame.events.UNIT_SPELLCAST_SUCCEEDED, nil, "off: the cast events go")
+    local before = #state.messages
+    state.fire("PLAYER_SWING", 1.5, 2)
+    state.fire("PLAYER_STARTED_MOVING")
+    equal(#state.messages, before, "off again: nothing logged")
+end)
+
 test("swing: Show is In combat by default, Always, or Off; unlocked shows it to move, unless Off", function()
     local fresh = SwingFixture({known = {75}, subclass = 2, db = {}})
     equal(fresh.widget.shown, false, "a fresh character: hidden out of combat")
