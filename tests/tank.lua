@@ -68,6 +68,12 @@ local function newRegion(state, kind, parent)
     function methods:GetAttribute(name) return self.attributes[name] end
     function methods:CreateTexture() return newRegion(state, "Texture", self) end
     function methods:CreateFontString() return newRegion(state, "FontString", self) end
+    -- A status bar's fill texture (one per bar), for anchors such as a spark.
+    function methods:GetStatusBarTexture()
+        if self.kind ~= "StatusBar" then return nil end
+        self.fill = self.fill or newRegion(state, "Texture", self)
+        return self.fill
+    end
     function methods:SetTexture(texture) self.texture = texture end
     function methods:SetVertexColor(r, g, b) self.vertexColor = {r, g, b} end
     function methods:SetAllPoints(region) self.allPoints = region end
@@ -372,7 +378,22 @@ local function fixture(options)
             return setting
         end,
         RegisterAddOnCategory = function(registered) state.registered = registered end,
-        CreateCheckbox = function(_, setting, tooltip) setting.tooltip = tooltip return {} end,
+        CreateCheckbox = function(_, setting, tooltip)
+            setting.tooltip = tooltip
+            -- Blizzard's initializer: modify predicates grey the row; watched
+            -- settings make it check them again.
+            local initializer = {setting = setting}
+            function initializer:AddModifyPredicate(predicate)
+                self.predicates = self.predicates or {}
+                self.predicates[#self.predicates + 1] = predicate
+            end
+            function initializer:AddEvaluateStateCVar(variable)
+                self.watched = self.watched or {}
+                self.watched[#self.watched + 1] = variable
+            end
+            setting.initializer = initializer
+            return initializer
+        end,
         InitDropdown = function(button, setting, inserter)
             state.dropdownInits = state.dropdownInits or {}
             state.dropdownInits[#state.dropdownInits + 1] = {button = button, setting = setting, inserter = inserter}
@@ -2269,7 +2290,8 @@ test("settings page: the threat sections, then Group Warnings, then Tank Tools",
         "## Tank Tools", "DYRE_TANK_TOOLS", "DYRE_TANK_BAR_MODE",
         "LAYOUT", "DYRE_PULL",
         "## Swing Timer", "DYRE_SWING_SHOW", "DYRE_SWING_OPACITY_COMBAT", "DYRE_SWING_OPACITY_IDLE",
-        "DYRE_SWING_IN_USE", "DYRE_SWING_RANGE", "DYRE_SWING_HOLD", "DYRE_SWING_CLIP", "DYRE_SWING_THEME"}, ",")
+        "DYRE_SWING_IN_USE", "DYRE_SWING_RANGE", "DYRE_SWING_HOLD", "DYRE_SWING_WAND_ZONE", "DYRE_SWING_CLIP",
+        "DYRE_SWING_CAST_BAR", "DYRE_SWING_CAST_TIME", "DYRE_SWING_HIDE_GAME_CAST_BAR", "DYRE_SWING_THEME"}, ",")
         -- The Layout row only with Toolkit 2.18.0's button bars; the two
         -- opacity rows under it only with Toolkit 2.19.0's bar opacity.
         :gsub("LAYOUT,", state.toolkit.BAR_LAYOUT_VERSION and ("DYRE_DYRESCOMBATTOOLS_TANKBAR_ORIENTATION,"

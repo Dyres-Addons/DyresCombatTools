@@ -47,6 +47,56 @@ local function SwingFixture(options)
         function duration:SetTimeFromStart(start, seconds) self.start, self.seconds = start, seconds end
         return duration
     end}
+    -- The cast APIs (Forever). state.castInfo: the cast or channel running
+    -- ({name, text, start, finish (ms), locked, id, channel}); options.noCastDuration:
+    -- no UnitCastingDuration (the fallback); options.noBinding: no text binding.
+    if not options.noBinding then
+        env.C_DurationUtil.CreateDurationTextBinding = function()
+            local binding = {}
+            function binding:SetToDefaults() self.defaults = true end
+            function binding:SetFontString(font) self.font = font end
+            function binding:SetUpdateInterval(seconds) self.interval = seconds end
+            function binding:SetDuration(duration) self.duration = duration end
+            function binding:SetEnabled(on) self.enabled = on end
+            state.binding = binding
+            return binding
+        end
+    end
+    env.UnitCastingInfo = function()
+        local c = state.castInfo
+        if c and not c.channel then
+            return c.name, c.text, 1, c.start, c.finish, false, "guid", c.locked, 133, c.id, 0
+        end
+    end
+    env.UnitChannelInfo = function()
+        local c = state.castInfo
+        if c and c.channel then
+            return c.name, c.text, 1, c.start, c.finish, false, c.locked, 10, false, 0, c.id
+        end
+    end
+    state.durations = 0
+    if not options.noCastDuration then
+        env.UnitCastingDuration = function()
+            state.durations = state.durations + 1
+            return {kind = "cast", n = state.durations}
+        end
+        env.UnitChannelDuration = function()
+            state.durations = state.durations + 1
+            return {kind = "channel", n = state.durations}
+        end
+    end
+    env.C_Texture = {GetAtlasInfo = function(atlas)
+        if options.atlases then return {atlas = atlas} end
+    end}
+    -- The game's player cast bar, its events registered as its SetUnit does.
+    if not options.noGameBar then
+        local gameBar = env.CreateFrame("StatusBar", "PlayerCastingBarFrame")
+        gameBar.events.UNIT_SPELLCAST_START = true
+        gameBar.events.UNIT_SPELLCAST_STOP = true
+        function gameBar:IsEventRegistered(event) return self.events[event] == true end
+        function gameBar:UnregisterAllEvents() self.events, self.units = {}, {} end
+        state.gameBar = gameBar
+    end
     state.known = {}
     for _, id in ipairs(options.known or {}) do state.known[id] = true end
     env.IsPlayerSpell = function(id) return state.known[id] == true end
@@ -359,13 +409,62 @@ test("swing: no clip zone for a shot not known, instant, or with a secret cast t
     equal(level18.swing.Rows()[2].clips[1].shown, false, "below level 20: no Aimed Shot")
 end)
 
-test("swing: no hold-still zone without Auto Shot (a wand's Shoot)", function()
-    local state = SwingFixture({class = "MAGE", known = {5019}, subclass = 19})
+-- Dyre, 2026-12-06: "Build zone now" (apancy's red zone for a spammed !Shoot).
+test("swing: a wand's red zone is the last 0.5 s of its bar, not scaled, with HOLD STILL and STOP", function()
+    local state = SwingFixture({class = "WARLOCK", known = {5019}, subclass = 19, speed = "Speed 2.00"})
     local row = state.swing.Rows()[2]
-    state.fire("PLAYER_SWING", 1.5, 2)
-    equal(row.hold.shown, false)
-    state.advance(1.2)
+    near(state.swing.HoldTime(1.0), 0.5, "the weapon's speed does not scale it")
+    state.fire("PLAYER_SWING", 1.0, 2)
+    equal(row.hold.shown, true)
+    near(row.hold.lastSetWidth[1], row.width * 0.5, "0.5 s of 1.0 s")
+    state.advance(0.45)
     equal(row.label.text, "Ranged")
+    state.advance(0.05)
+    equal(row.label.text, "HOLD STILL")
+    state.fire("PLAYER_STARTED_MOVING")
+    equal(row.label.text, "STOP")
+    state.fire("PLAYER_STOPPED_MOVING")
+    state.advance(0.5)
+    equal(row.label.text, "Ranged", "the shot is due")
+    state.settings.DYRE_SWING_WAND_ZONE:SetValue(0.8)
+    near(row.hold.lastSetWidth[1], row.width * 0.8, "the slider moves it at once")
+    state.fire("PLAYER_SWING", 1.0, 2)
+    state.advance(0.2)
+    equal(row.label.text, "HOLD STILL", "0.8 s of 1.0 s")
+    state.settings.DYRE_SWING_WAND_ZONE:SetValue(1.0)
+    state.fire("PLAYER_SWING", 0.7, 2)
+    near(row.hold.lastSetWidth[1], row.width, "never more than the bar")
+    state.settings.DYRE_SWING_HOLD:SetValue(false)
+    state.fire("PLAYER_SWING", 1.0, 2)
+    equal(row.hold.shown, false, "the hold-still switch turns it off too")
+end)
+
+test("swing: no red zone for a bow without Auto Shot; a Hunter with a wand keeps Auto Shot's zone", function()
+    local bow = SwingFixture({class = "WARRIOR", known = {}, subclass = 2})
+    bow.fire("PLAYER_SWING", 1.5, 2)
+    equal(bow.swing.Rows()[2].hold.shown, false)
+    local hunter = SwingFixture({known = {75}, subclass = 19, db = {swing = {wandZone = 0.9}}})
+    near(hunter.swing.HoldTime(2.0), 0.5, "Auto Shot's 0.5 s, not the wand zone")
+end)
+
+test("swing: the wand zone slider: 0.2 to 1.0 s on steps of 0.05, the default mark, repaired when saved", function()
+    local state = SwingFixture({class = "WARLOCK", known = {5019}, subclass = 19,
+        globals = {MinimalSliderWithSteppersMixin = {Label = {Right = "RIGHT"}}}, db = {swing = {wandZone = 0.73}}})
+    local slider = state.sliders.DYRE_SWING_WAND_ZONE
+    equal(slider.options[1], 0.2)
+    equal(slider.options[2], 1.0)
+    equal(slider.options[3], 0.05)
+    equal(slider.options.formatter(0.5), "0.50 s")
+    equal(slider.dyreDefault.default, 0.5)
+    equal(state.settings.DYRE_SWING_WAND_ZONE.default, 0.5)
+    local db = state.swing.DB()
+    equal(db.wandZone, 0.75, "to the nearest step")
+    state.settings.DYRE_SWING_WAND_ZONE:SetValue(3)
+    equal(db.wandZone, 1.0, "clamped")
+    state.settings.DYRE_SWING_WAND_ZONE:SetValue("x")
+    equal(db.wandZone, 0.5, "a bad value: 0.5 s")
+    equal(state.swing.SanitizeWandZone(0.1), 0.2)
+    equal(state.swing.SanitizeWandZone(0.65), 0.65)
 end)
 
 -- Dyre's probe_arat, 2026-12-01: a move stops a wand's Shoot until pressed
@@ -665,4 +764,360 @@ test("swing: a profile applied reads the swing settings again", function()
     db.swing.show = "always"
     state.ns.ApplyProfile()
     equal(state.widget.shown, true)
+end)
+
+-- The cast bar (Dyre, 2026-12-06: "have our own drawn correctly as part of
+-- the swing timer"; then "Build it"). A Mage with a wand: the Ranged row is
+-- first, so the name sits on it.
+local function CastFixture(options)
+    options = options or {}
+    options.class = options.class or "MAGE"
+    options.known = options.known or {5019}
+    if options.subclass == nil then options.subclass = 19 end
+    options.db = options.db or {swing = {show = "always", castBar = true}}
+    return SwingFixture(options)
+end
+
+local function StartCast(state, id, info)
+    state.castInfo = info or {name = "Arcane Wrath", text = "Arcane Wrath", start = 1000, finish = 2500}
+    state.castInfo.id = id
+    state.fire(state.castInfo.channel and "UNIT_SPELLCAST_CHANNEL_START" or "UNIT_SPELLCAST_START", "player",
+        "guid", 133, id)
+end
+
+test("cast bar: off by default; saved settings are repaired", function()
+    local state = SwingFixture({known = {75}, subclass = 2})
+    local db = state.env.DyresCombatToolsCharDB.swing
+    equal(db.castBar, false, "off by default: nothing changes for current players")
+    equal(db.castTime, "right")
+    equal(db.hideGameCastBar, false)
+    equal(state.widget.cast.shown, false)
+    StartCast(state, 1)
+    equal(state.widget.cast.shown, false, "off: no cast bar")
+    equal(state.gameBar.events.UNIT_SPELLCAST_START, true, "off: the game's bar is untouched")
+    local repaired = SwingFixture({db = {swing = {castBar = "yes", castTime = "top", hideGameCastBar = 1}}})
+    local saved = repaired.env.DyresCombatToolsCharDB.swing
+    equal(saved.castBar, false)
+    equal(saved.castTime, "right")
+    equal(saved.hideGameCastBar, false)
+end)
+
+test("cast bar: on the header line; the name on the first swing row; nothing moves", function()
+    local state = CastFixture()
+    local widget, rows = state.widget, state.swing.Rows()
+    equal(state.swing.CastRow(), 2, "a Mage with a wand: Ranged first")
+    local height = widget.height
+    equal(widget.header.shown, true, "the header line, with the range word")
+    equal(widget.cast.shown, false, "no cast: no bar")
+    StartCast(state, 7)
+    equal(widget.cast.shown, true)
+    equal(widget.header.shown, false, "the bar covers the range word during the cast")
+    equal(widget.height, height, "the same height: nothing moves")
+    local point = widget.cast.points[1]
+    equal(point[1] .. "," .. point[4] .. "," .. point[5], "TOPLEFT,6,-7", "centered on the header line")
+    equal(widget.cast.width, rows[2].width, "the swing bars' width")
+    local timer = widget.castBar.lastSetTimerDuration
+    equal(timer[1].kind, "cast", "the client's duration object")
+    equal(timer[3], 0, "a cast fills (ElapsedTime)")
+    equal(widget.castName.text, "Arcane Wrath")
+    equal(widget.castName.shown, true)
+    equal(widget.castName.points[1][2], rows[2].frame, "on the Ranged row")
+    equal(rows[2].label.shown, false, "the row's plain word gives way")
+    equal(state.binding.duration, timer[1], "the time follows the same duration")
+    equal(state.binding.enabled, true)
+    equal(state.binding.font, widget.castTime)
+    equal(widget.castTime.shown, true)
+    local time = widget.castTime.points[1]
+    equal(time[1] .. "," .. time[3] .. "," .. time[4], "LEFT,RIGHT,16", "outside the box, on the right")
+    equal(widget.castSpark.shown, true, "the spark rides the fill")
+    equal(widget.castSpark.points[1][2], widget.castBar.fill)
+    state.fire("UNIT_SPELLCAST_STOP", "player", "guid", 133, 7)
+    equal(widget.castBar.lastSetValue[1], 1, "done: full")
+    equal(widget.castTime.shown, false)
+    equal(state.binding.enabled, false)
+    state.advance(0.3)
+    equal(widget.cast.shown, false, "gone after a moment")
+    equal(widget.header.shown, true, "the range word is back")
+    equal(rows[2].label.shown, true)
+    equal(rows[2].label.text, "Ranged")
+    equal(widget.height, height)
+end)
+
+test("cast bar: the header line stays while it is on, also with the range box off", function()
+    local state = CastFixture({db = {swing = {show = "always", castBar = true, range = false}}})
+    local withBar = state.widget.height
+    state.settings.DYRE_SWING_CAST_BAR:SetValue(false)
+    equal(state.widget.height < withBar, true, "no range box and no cast bar: no header line")
+    state.settings.DYRE_SWING_CAST_BAR:SetValue(true)
+    equal(state.widget.height, withBar)
+    StartCast(state, 3)
+    equal(state.widget.height, withBar, "a cast does not grow the box")
+end)
+
+test("cast bar: channels drain in green; pushback sets the duration again; an interrupt shows red", function()
+    local state = CastFixture({db = {swing = {show = "always", castBar = true, theme = "tactical"}}})
+    local bar = state.widget.castBar
+    StartCast(state, 9, {name = "Arcane Missiles", text = "Channeling", start = 1000, finish = 4000,
+        channel = true})
+    equal(bar.lastSetTimerDuration[1].kind, "channel")
+    equal(bar.lastSetTimerDuration[3], 1, "a channel drains (RemainingTime)")
+    equal(state.widget.castName.text, "Channeling", "the game's own text")
+    equal(table.concat(bar.lastSetStatusBarColor, ",", 1, 3), "0,1,0", "green, as the game's channel")
+    equal(bar.lastSetStatusBarTexture[1], "Interface\\Buttons\\WHITE8X8", "Tactical: its flat texture")
+    local first = bar.lastSetTimerDuration[1]
+    state.fire("UNIT_SPELLCAST_CHANNEL_UPDATE", "player", "guid", 10, 9)
+    equal(bar.lastSetTimerDuration[1] ~= first, true, "pushback: a new duration")
+    equal(state.binding.duration, bar.lastSetTimerDuration[1])
+    state.fire("UNIT_SPELLCAST_CHANNEL_STOP", "player", "guid", 10, "Player-1-2", 9)
+    equal(state.widget.castName.text, "Interrupted")
+    equal(table.concat(bar.lastSetStatusBarColor, ",", 1, 3), "1,0,0", "red")
+    state.advance(0.5)
+    equal(state.widget.cast.shown, true, "red for a second")
+    state.advance(0.5)
+    equal(state.widget.cast.shown, false)
+    StartCast(state, 10, {name = "Arcane Missiles", text = "Channeling", start = 1000, finish = 4000,
+        channel = true})
+    state.fire("UNIT_SPELLCAST_CHANNEL_STOP", "player", "guid", 10, nil, 10)
+    equal(state.widget.castName.text, "Channeling", "a channel that runs out: not red")
+end)
+
+test("cast bar: the game's colors; the Gold theme uses the game's art when the client has it", function()
+    local state = CastFixture()
+    local bar = state.widget.castBar
+    StartCast(state, 1)
+    equal(table.concat(bar.lastSetStatusBarColor, ",", 1, 3), "1,0.7,0", "yellow cast")
+    equal(bar.lastSetStatusBarTexture[1], "Interface\\TargetingFrame\\UI-StatusBar")
+    state.fire("UNIT_SPELLCAST_NOT_INTERRUPTIBLE", "player")
+    equal(table.concat(bar.lastSetStatusBarColor, ",", 1, 3), "0.7,0.7,0.7", "grey: cannot be interrupted")
+    state.fire("UNIT_SPELLCAST_INTERRUPTIBLE", "player")
+    equal(table.concat(bar.lastSetStatusBarColor, ",", 1, 3), "1,0.7,0")
+    local art = CastFixture({atlases = true})
+    StartCast(art, 1)
+    equal(art.widget.castBar.lastSetStatusBarTexture[1], "ui-castingbar-filling-standard")
+    equal(table.concat(art.widget.castBar.lastSetStatusBarColor, ",", 1, 3), "1,1,1")
+    equal(art.widget.castSpark.lastSetAtlas[1], "ui-castingbar-pip")
+end)
+
+test("cast bar: only the cast shown; spammed presses and old stops change nothing", function()
+    local state = CastFixture()
+    StartCast(state, 20)
+    state.fire("UNIT_SPELLCAST_FAILED", "player", "guid", 5019, 21)
+    equal(state.widget.castName.text, "Arcane Wrath", "a failed press of another cast: no change")
+    StartCast(state, 22, {name = "Frostbolt", text = "Frostbolt", start = 2000, finish = 4000})
+    state.fire("UNIT_SPELLCAST_STOP", "player", "guid", 133, 20)
+    equal(state.widget.castBar.lastSetValue[1], 0, "a stop for the older cast: ignored (not full)")
+    equal(state.widget.castName.text, "Frostbolt")
+    state.fire("UNIT_SPELLCAST_FAILED", "player", "guid", 116, 22)
+    equal(state.widget.castName.text, "Failed", "the cast shown failed: red with the game's word")
+    state.fire("UNIT_SPELLCAST_STOP", "player", "guid", 116, 22)
+    equal(state.widget.castName.text, "Failed", "a stop after a failure stays red")
+    state.advance(1)
+    equal(state.widget.cast.shown, false)
+    state.fire("UNIT_SPELLCAST_FAILED", "player", "guid", 5019, 23)
+    equal(state.widget.cast.shown, false, "a failed press with no cast: nothing")
+end)
+
+test("cast bar: a red cue word on the row under the bar wins over the name", function()
+    local state = CastFixture({db = {swing = {show = "always", castBar = true, wandZone = 0.5}}})
+    local row = state.swing.Rows()[2]
+    state.fire("PLAYER_SWING", 1.5, 2)
+    StartCast(state, 4)
+    equal(row.label.shown, false)
+    equal(state.widget.castName.shown, true)
+    state.advance(1.0)
+    equal(row.label.text, "HOLD STILL")
+    equal(row.label.shown, true, "the cue shows")
+    equal(state.widget.castName.shown, false, "the name gives way")
+    state.advance(0.5)
+    equal(row.label.text, "Ranged")
+    equal(row.label.shown, false, "the cue ended mid-cast: the name is back")
+    equal(state.widget.castName.shown, true)
+end)
+
+test("cast bar: a Warrior's name sits on the main hand row", function()
+    local state = CastFixture({class = "WARRIOR", known = {7918}, subclass = 3})
+    equal(state.swing.CastRow(), 0)
+    StartCast(state, 1)
+    equal(state.swing.Rows()[0].label.shown, false)
+end)
+
+test("cast bar: secret values are passed on, never read", function()
+    local state = CastFixture()
+    local name, start, finish, locked = state.secret(), state.secret(), state.secret(), state.secret()
+    StartCast(state, 5, {name = name, text = name, start = start, finish = finish, locked = locked})
+    equal(state.widget.castName.secretText, true, "a secret name: shown through SetFormattedText")
+    equal(table.concat(state.widget.castBar.lastSetStatusBarColor, ",", 1, 3), "1,0.7,0",
+        "a secret 'cannot be interrupted': the plain look")
+    equal(state.widget.castBar.lastSetTimerDuration[1].kind, "cast")
+end)
+
+test("cast bar: without UnitCastingDuration, a duration from plain times only", function()
+    local state = CastFixture({noCastDuration = true})
+    StartCast(state, 1, {name = "Fireball", text = "Fireball", start = 1000, finish = 3500})
+    local duration = state.widget.castBar.lastSetTimerDuration[1]
+    equal(duration.start .. "," .. duration.seconds, "1,2.5")
+    local secret = CastFixture({noCastDuration = true})
+    StartCast(secret, 1, {name = "Fireball", text = "Fireball", start = secret.secret(), finish = secret.secret()})
+    equal(secret.widget.castBar.lastSetTimerDuration, nil, "secret times: no bar")
+    equal(secret.widget.cast.shown, false)
+end)
+
+test("cast bar: a cast running at a reload or when turned on shows at once", function()
+    local state = CastFixture({db = {swing = {show = "always"}}})
+    state.castInfo = {name = "Evocation", text = "Channeling", start = 0, finish = 8000, channel = true, id = 3}
+    state.settings.DYRE_SWING_CAST_BAR:SetValue(true)
+    equal(state.widget.cast.shown, true)
+    equal(state.widget.castBar.lastSetTimerDuration[3], 1)
+    state.fire("UNIT_SPELLCAST_CHANNEL_STOP", "player", "guid", 12051, nil, 3)
+    state.advance(0.3)
+    equal(state.widget.cast.shown, false, "its castBarID matches")
+end)
+
+test("cast bar: In combat mode, the swing timer shows while you cast out of combat", function()
+    local state = CastFixture({db = {swing = {show = "combat", castBar = true}}})
+    equal(state.widget.shown, false)
+    StartCast(state, 1)
+    equal(state.widget.shown, true, "a cast before the pull shows")
+    state.fire("UNIT_SPELLCAST_STOP", "player", "guid", 133, 1)
+    state.advance(0.3)
+    equal(state.widget.shown, false)
+end)
+
+test("cast bar: the time right, left, inside, or off", function()
+    local state = CastFixture()
+    local time = state.widget.castTime
+    state.settings.DYRE_SWING_CAST_TIME:SetValue("left")
+    equal(time.points[1][1] .. "," .. time.points[1][3] .. "," .. time.points[1][4], "RIGHT,LEFT,-16")
+    state.settings.DYRE_SWING_CAST_TIME:SetValue("inside")
+    equal(time.points[1][1] .. "," .. time.points[1][3] .. "," .. time.points[1][4], "RIGHT,RIGHT,-3")
+    state.settings.DYRE_SWING_CAST_TIME:SetValue("off")
+    StartCast(state, 1)
+    equal(time.shown, false)
+    local plain = CastFixture({noBinding = true})
+    StartCast(plain, 1)
+    equal(plain.widget.castTime.shown, false, "no text binding: no time (no OnUpdate)")
+    equal(plain.widget.cast.shown, true)
+end)
+
+test("cast bar: unlocked shows a sample to place it", function()
+    local state = CastFixture({db = {swing = {show = "combat", castBar = true}}})
+    state.toolkit.Unlock()
+    equal(state.widget.cast.shown, true)
+    equal(state.widget.castName.text, "Cast bar")
+    equal(state.widget.castTime.text, "1.5 s")
+    equal(state.widget.castTime.shown, true)
+    state.toolkit.Lock()
+    equal(state.widget.cast.shown, false)
+end)
+
+test("cast bar: hide the game's cast bar, and give it back with no reload", function()
+    local state = CastFixture()
+    local game = state.gameBar
+    state.settings.DYRE_SWING_HIDE_GAME_CAST_BAR:SetValue(true)
+    equal(game.shown, false)
+    equal(next(game.events), nil, "its events are off (UnregisterAllEvents)")
+    equal(state.swing.HiddenGameBars(), 1)
+    state.settings.DYRE_SWING_HIDE_GAME_CAST_BAR:SetValue(false)
+    equal(game.events.UNIT_SPELLCAST_START, true, "back, from the next cast")
+    equal(game.units.UNIT_SPELLCAST_START[1], "player")
+    equal(game.events.UNIT_SPELLCAST_CHANNEL_STOP, true)
+    equal(game.events.PLAYER_ENTERING_WORLD, true)
+    equal(state.swing.HiddenGameBars(), 0)
+    state.settings.DYRE_SWING_HIDE_GAME_CAST_BAR:SetValue(true)
+    state.settings.DYRE_SWING_CAST_BAR:SetValue(false)
+    equal(game.events.UNIT_SPELLCAST_START, true, "the cast bar off gives it back")
+    state.settings.DYRE_SWING_CAST_BAR:SetValue(true)
+    equal(game.shown, false)
+    state.settings.DYRE_SWING_SHOW:SetValue("off")
+    equal(game.events.UNIT_SPELLCAST_START, true, "Show Off gives it back")
+end)
+
+test("cast bar: a change in combat waits; a bar another AddOn hid is never turned back on", function()
+    local state = CastFixture()
+    state.enterCombat()
+    state.settings.DYRE_SWING_HIDE_GAME_CAST_BAR:SetValue(true)
+    equal(state.gameBar.events.UNIT_SPELLCAST_START, true, "in combat: waits")
+    state.leaveCombat()
+    equal(state.gameBar.events.UNIT_SPELLCAST_START, nil, "at combat's end")
+    local other = CastFixture()
+    other.gameBar:UnregisterAllEvents()
+    other.settings.DYRE_SWING_HIDE_GAME_CAST_BAR:SetValue(true)
+    other.settings.DYRE_SWING_HIDE_GAME_CAST_BAR:SetValue(false)
+    equal(other.gameBar.events.UNIT_SPELLCAST_START, nil, "not hidden by DCT: left alone")
+end)
+
+test("cast bar: settings rows, greyed (never hidden) where they do not apply", function()
+    local state = CastFixture({db = {swing = {show = "always"}}})
+    local function Enabled(variable)
+        for _, predicate in ipairs(state.settings[variable].initializer.predicates) do
+            if not predicate() then return false end
+        end
+        return true
+    end
+    equal(state.settings.DYRE_SWING_CAST_BAR.default, false)
+    equal(state.settings.DYRE_SWING_HIDE_GAME_CAST_BAR.default, false)
+    equal(state.settings.DYRE_SWING_CAST_TIME.default, "right")
+    equal(state.settings.DYRE_SWING_CAST_TIME.labels.right, "Right of the swing timer")
+    equal(Enabled("DYRE_SWING_CAST_BAR"), true)
+    equal(Enabled("DYRE_SWING_CAST_TIME"), false, "greyed while the cast bar is off")
+    equal(Enabled("DYRE_SWING_HIDE_GAME_CAST_BAR"), false)
+    contains(table.concat(state.settings.DYRE_SWING_HIDE_GAME_CAST_BAR.initializer.watched, ","),
+        "DYRE_SWING_CAST_BAR")
+    state.settings.DYRE_SWING_CAST_BAR:SetValue(true)
+    equal(Enabled("DYRE_SWING_CAST_TIME"), true)
+    equal(Enabled("DYRE_SWING_HIDE_GAME_CAST_BAR"), true)
+    state.settings.DYRE_SWING_SHOW:SetValue("off")
+    equal(Enabled("DYRE_SWING_CAST_BAR"), false, "Show Off: greyed")
+    local era = CastFixture({missing = {PLAYER_SWING = true}})
+    equal(era.swing.castAvailable, false)
+    equal(type(era.settings.DYRE_SWING_CAST_BAR), "table", "Classic Era: the row is there")
+    local eraPredicates = era.settings.DYRE_SWING_CAST_BAR.initializer.predicates
+    equal(eraPredicates[1](), false, "and greyed")
+    era.settings.DYRE_SWING_HIDE_GAME_CAST_BAR:SetValue(true)
+    equal(era.gameBar.events.UNIT_SPELLCAST_START, true, "the game's bar is never touched there")
+    StartCast(era, 1)
+    equal(era.widget.cast.shown, false)
+end)
+
+test("cast bar: /dct probe_cast says what the client gives, only while on", function()
+    local state = CastFixture({db = {swing = {show = "always"}}})
+    local slash = state.env.SlashCmdList.DYRESCOMBATTOOLS
+    StartCast(state, 2)
+    equal(state.find("probe_cast"), nil, "off at login")
+    slash("probe_cast on")
+    contains(state.find("probe_cast APIs"), "UnitCastingDuration=true")
+    contains(state.find("probe_cast APIs"), "textBinding=true")
+    StartCast(state, 3, {name = state.secret(), text = "Fireball", start = 1, finish = 2})
+    local line = state.find("probe_cast start")
+    contains(line, "id=3")
+    contains(line, "calm")
+    contains(line, "cast name=secret text=plain start=plain end=plain lock=nil")
+    contains(line, "dur=plain")
+    equal(state.widget.cast.shown, false, "the probe alone shows no bar")
+    slash("probe_cast off")
+    contains(state.find("probe_cast off"), "off")
+    local before = state.count("probe_cast start")
+    StartCast(state, 4)
+    equal(state.count("probe_cast start"), before)
+end)
+
+test("rounded Tactical frame: 9-slices in the theme's colors; Gold keeps its Backdrop", function()
+    local state = CastFixture({db = {swing = {show = "always", theme = "tactical"}}})
+    local widget = state.widget
+    equal(widget.boxFill.shown, true)
+    equal(widget.boxEdge.shown, true)
+    equal(widget.boxFill.texture, "Interface\\AddOns\\DyresCombatTools\\Textures\\TacticalFill")
+    equal(widget.boxEdge.texture, "Interface\\AddOns\\DyresCombatTools\\Textures\\TacticalEdge")
+    equal(table.concat(widget.boxEdge.lastSetTextureSliceMargins, ","), "8,8,8,8")
+    equal(widget.box.lastClearBackdrop ~= nil, true, "no square Backdrop under it")
+    equal(table.concat(widget.boxEdge.vertexColor, ","), "0.55,0.05,0.05", "the theme's edge")
+    equal(table.concat(widget.boxFill.vertexColor, ","), "0.03,0.03,0.03")
+    state.range(5019, true)
+    state.settled()
+    equal(table.concat(widget.boxEdge.vertexColor, ","), GREEN, "in range: green")
+    state.settings.DYRE_SWING_THEME:SetValue("gold")
+    equal(widget.boxFill.shown, false)
+    equal(widget.boxEdge.shown, false)
+    equal(widget.box.lastSetBackdrop[1].edgeFile, "Interface\\Tooltips\\UI-Tooltip-Border")
+    equal(state.swing.Rounded(), false)
 end)

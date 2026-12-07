@@ -27,10 +27,13 @@ RUNTIME_FILES = ("Core.lua", "Tank.lua", "Threat.lua", "PetTaunt.lua", "TankButt
 TEXT_FILES = (ADDON + ".toc",) + RUNTIME_FILES + ("LICENSE",)
 # Runtime textures shipped in the package: the threat label's tinted icons, a
 # fill and an outline each (made by Dyre's Toolkit's scripts/make_icons.py,
-# moved here with the threat labels). The builder requires uncompressed
+# moved here with the threat labels), and the swing timer's rounded Tactical
+# frame (scripts/make_tactical_frame.py). The builder requires uncompressed
 # 32-bit, square, power-of-two TGAs. No sounds: sounds are Dyre's Sounds'.
-MEDIA_FILES = ("Textures/ShieldFill.tga", "Textures/ShieldEdge.tga", "Textures/SwordsFill.tga",
-               "Textures/SwordsEdge.tga")
+THREAT_ICONS = ("Textures/ShieldFill.tga", "Textures/ShieldEdge.tga", "Textures/SwordsFill.tga",
+                "Textures/SwordsEdge.tga")
+TACTICAL_FRAME = ("Textures/TacticalFill.tga", "Textures/TacticalEdge.tga")
+MEDIA_FILES = THREAT_ICONS + TACTICAL_FRAME
 PACKAGE_FILES = TEXT_FILES + MEDIA_FILES
 TGA_HEADER_SIZE = 18
 TGA_TRUECOLOR = 2

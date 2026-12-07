@@ -117,10 +117,22 @@ Profile: copy, export, and import it on Dyre's Toolkit's own settings page.
   Aimed Shot and Sniper Shot, with your haste.
 - Wands: moving stops your wand's Shoot until you press it again, so when a
   move in combat stops it, the box turns red and says SHOOT STOPPED until you
-  shoot again. "Hold still cues" turns this and the Hunter zone off.
+  shoot again. If you spam a Shoot macro, the end of the wand's bar is red
+  too: stop moving before it and your next shot comes on time. Pick how
+  long it is with "Wand: red zone (seconds)". "Hold still cues" turns these
+  and the Hunter zone off.
+- Cast bar (Forever, off by default): your own cast bar at the top of the
+  box, the swing bars' width. The spell name shows under it, on the first
+  swing row, and the cast time to the right of the box (or left, inside the
+  bar, or off: "Cast time"). Casts are yellow, channels green, red when
+  interrupted or failed, as the game's own bar. The box keeps its size, so
+  the swing bars never move when you cast. "Hide the game's cast bar" hides
+  the game's player cast bar while ours shows; turn it off and the game's
+  bar comes back at once.
 - Only bars in use: the frame grows and shrinks with the swings you use.
-- Show it in combat (the default), always, or never. Two themes, size and
-  width, and opacity in and out of combat.
+- Show it in combat (the default), always, or never. Two themes (Gold, and
+  Tactical with rounded corners), size and width, and opacity in and out of
+  combat.
 - On Classic Era the swing bars need Forever's swing event, so only the range
   box works.
 
@@ -134,6 +146,7 @@ Profile: copy, export, and import it on Dyre's Toolkit's own settings page.
 | `/dct swing_reset` | Puts the swing timer back in its default place |
 | `/dct debug`, `/dct debug_threat`, `/dct debug_taunts`, `/dct debug_dots`, `/dct debug_swing` | Diagnostics |
 | `/dct probe_arat [on or off]` | Turns the auto ranged attack timing probe on or off (no word: toggles it): chat lines for each ranged shot (a wand's Shoot, Auto Shot, or another ranged weapon), each move, and each cast, with their times |
+| `/dct probe_cast [on or off]` | Turns the cast probe on or off (no word: toggles it): a chat line for each of your casts, saying what the game lets AddOns read about it, in and out of combat |
 
 If another AddOn also uses `/dct`, DCT says so at login; the settings are
 always in Options > AddOns > Dyre's AddOns > Threat and Combat Tools. Move the

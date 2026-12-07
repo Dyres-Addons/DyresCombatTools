@@ -260,7 +260,8 @@ class ReleaseTests(unittest.TestCase):
 
     def test_package_ships_the_threat_icons_and_no_bindings(self):
         self.assertEqual(builder.MEDIA_FILES, ("Textures/ShieldFill.tga", "Textures/ShieldEdge.tga",
-                                               "Textures/SwordsFill.tga", "Textures/SwordsEdge.tga"))
+                                               "Textures/SwordsFill.tga", "Textures/SwordsEdge.tga",
+                                               "Textures/TacticalFill.tga", "Textures/TacticalEdge.tga"))
         path, _ = self.build()
         with zipfile.ZipFile(path) as archive:
             names = archive.namelist()
@@ -279,9 +280,15 @@ class ReleaseTests(unittest.TestCase):
     def test_threat_labels_use_the_shipped_icons(self):
         source = (ROOT / "Threat.lua").read_text(encoding="utf-8")
         self.assertRegex(source, r'"Interface\\+AddOns\\+DyresCombatTools\\+Textures\\+"')
-        for name in builder.MEDIA_FILES:
+        for name in builder.THREAT_ICONS:
             stem = Path(name).stem
             self.assertIn('"' + stem + '"', source, stem)
+
+    def test_swing_timer_uses_the_shipped_tactical_frame(self):
+        source = (ROOT / "Swing.lua").read_text(encoding="utf-8")
+        for name in builder.TACTICAL_FRAME:
+            path = "Interface\\\\AddOns\\\\DyresCombatTools\\\\Textures\\\\" + Path(name).stem
+            self.assertIn('"' + path + '"', source, name)
 
     def test_release_notes_start_with_the_versions_changelog_section(self):
         changelog = self.source / builder.CHANGELOG_NAME

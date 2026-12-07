@@ -740,14 +740,16 @@ right after the saved settings load, so it works without the threat API.
   (DCT), where it is on by default. Before: "combat", "always", or "off" (Dyre: "Off
   (never show), On In-Combat, Always show"; Off also hides it while
   unlocked, and turns every range check off), `range` (the range box, true),
-  `hold` (Auto Shot's hold-still zone, true), `theme` "gold" or "tactical"
+  `hold` (the hold-still zones and SHOOT STOPPED, true), `wandZone` (the
+  wand's red zone in seconds, 0.2-1.0 on steps of 0.05, 0.5), `theme` "gold" or "tactical"
   (Dyre: "a wow-gold/black theme and a more tactical black/red theme"), and
   `combatOpacity` and `idleOpacity` (10-100 on steps of 5, 100; Dyre:
   "opacity settings for in and out of combat (if someone sets show
   always)"; full while unlocked; the widget has no opacity size of its own),
   `inUse` (true; Dyre: "hide/show the timer bars that aren't being used and
-  have the widget grow/shrink"), and `frame` (the widget's store: place,
-  scale, width). No Enable checkbox: Show's Off is the off switch (Dyre named
+  have the widget grow/shrink"), `castBar` (false), `castTime` "right",
+  "left", "inside", or "off" ("right"), `hideGameCastBar` (false; the cast
+  bar bullet below), and `frame` (the widget's store: place, scale, width). No Enable checkbox: Show's Off is the off switch (Dyre named
   the three choices).
 - Rows (`Swing.RowOrder`): ranged first for Hunter, Mage, Warlock, and
   Priest (Dyre: "melee is last-resort for them"; the class orders rows only),
@@ -836,7 +838,20 @@ right after the saved settings load, so it works without the threat API.
   swing. The cast events are registered only while it is on (auto-repeat
   start and stop always are: the wand cue uses them). Result (Dyre's
   Warlock, 2026-12-01, TESTING.md): any move stops a wand's Shoot, and it
-  starts again only when pressed (Dyre: "I pressed it"). So no wand zone.
+  starts again only when pressed (Dyre: "I pressed it").
+- Wand red zone (apancy on CurseForge spams a !Shoot macro; Dyre offered a
+  custom red zone at about 0.5 s, apancy: "Essentially yes"; Dyre,
+  2026-12-06: "Build zone now"). `Swing.WandUser()` (wand, Auto Shot not
+  known) makes `HoldWanted` true and `HoldTime` return `db.wandZone`
+  (`Swing.WAND_ZONE`, not scaled with haste: reaction time and macro speed,
+  at most the swing). The same red texture, HOLD STILL and STOP labels, and
+  timers as the Hunter zone; no clip zones (no cast-time Hunter shots).
+  Slider "Wand: red zone (seconds)" (`DYRE_SWING_WAND_ZONE`, after "Hold
+  still cues", gold default mark, "%.2f s"). Spam-macro probe (Dyre's
+  Warlock, Forever, a 1.13 s wand, 2026-12-06): the next shot came 0.7 to
+  1.1 s after the move stopped; moves stopped at +0.33 and +0.65 gave shots
+  at +1.37 and +1.39, about the one standing gap (1.56 s). NOT CHECKED: a
+  standing baseline gap with the macro (TESTING.md).
 - SHOOT STOPPED (Dyre, 2026-12-01: "Yes, build it"): with a wand (subclass
   19, Auto Shot not known), `hold` on and Show not Off, a
   STOP_AUTOREPEAT_SPELL while moving, at most `Swing.WAND_STOP_WINDOW`
@@ -847,8 +862,82 @@ right after the saved settings load, so it works without the threat API.
   off clears it. A stop while standing (a dead target, your own stop) is no
   cue. The setting row is "Hold still cues" (was "Auto Shot: hold still
   zone"; same key `hold`, same variable).
+- Cast bar (unreleased; Dyre, 2026-12-06: "I spend a lot of effort
+  perfectly aligning the swing timer with my cast bar to make it look
+  "perfect". It would be better if I could hide the game's and have our own
+  drawn correctly as part of the swing timer."; plan revision 2 after his
+  screenshots, then "Build it"). His setup is the look: the game's bar over
+  the box's top line, its text under the bar over the Ranged row ("it covers
+  my wand/shoot timer because you can't do both at the same time"), the time
+  outside on the right.
+  - Place: the header line (the range word's line), 12 px, the swing bars'
+    width, centered in the 14 px line (`widget.cast`). It covers the range
+    word during a cast; the box edge keeps its range color. `HeaderShown` is
+    true while `CastWanted` (also with the range box off), so the box never
+    grows or shrinks for a cast.
+  - Name: the game's font (GameFontHighlightSmall), centered on the first
+    shown swing row (`Swing.CastRow`), only while a cast, its end, or the
+    unlocked sample shows. That row's plain word hides; a red cue word
+    (HOLD STILL, STOP, SHOOT STOPPED) always wins and the name hides while it
+    shows. The name has no background: the fill and the zones stay visible.
+    Text: UnitCastingInfo's or UnitChannelInfo's displayName (the game's own
+    text: "Channeling" for a channel), else the name; a secret one through
+    `SetFormattedText`.
+  - Fill: `UnitCastingDuration` or `UnitChannelDuration` into
+    `SetTimerDuration` (ElapsedTime for casts, RemainingTime for channels;
+    empower as a channel); without them, a duration from plain start and end
+    times only, else no bar. The time: a `C_DurationUtil` text binding on a
+    GameFontHighlightLarge FontString (defaults, 0.1 s interval), LEFT of the
+    box's right at +10 (the game's offset), or Left, Inside (small, at the
+    bar's right end), or Off ("Cast time"); no geometry reads, no auto-flip.
+    No binding, no time. The spark: `ui-castingbar-pip` (else the classic
+    spark file, ADD) anchored CENTER to `GetStatusBarTexture()`'s RIGHT.
+  - Colors (CastingBarFrame.lua CastingBarTypeInfo): yellow cast, green
+    channel, grey not interruptible (only a plain true; a secret answer is the
+    plain look), red interrupted or failed. Gold: the game's fill atlases
+    where `C_Texture.GetAtlasInfo` finds them (white), else UI-StatusBar
+    tinted; Tactical: WHITE8X8 tinted.
+  - Events (the game bar's list, CastingBarFrame.lua SetUnit), through
+    `RegisterUnitEvent(..., "player")` on their own frame, only while the cast
+    bar or `/dct probe_cast` wants them; PLAYER_ENTERING_WORLD and turning
+    it on read a cast already running (`Swing.SyncCast`). Casts match by
+    castBarID (NeverSecret; arg 4, arg 5 for INTERRUPTED and CHANNEL_STOP,
+    arg 6 for EMPOWER_STOP): a FAILED for another castBarID (a spammed macro)
+    and a STOP for an older cast change nothing. STOP: full, cleared after
+    `CAST_DONE_HOLD` (0.3 s); FAILED, INTERRUPTED, a CHANNEL_STOP with a
+    plain interruptedBy, an EMPOWER_STOP with complete false: red with the
+    game's FAILED or INTERRUPTED word for `CAST_FAIL_HOLD` (1 s). One
+    one-shot timer; no OnUpdate.
+  - In combat mode the widget also shows while a cast shows out of combat.
+  - "Hide the game's cast bar": oUF's and Quartz's way,
+    `UnregisterAllEvents` and `Hide` on PlayerCastingBarFrame (and
+    GamepadPlayerCastingBarFrame), only a bar with UNIT_SPELLCAST_START
+    registered; no field of the game's frame is written (SetUnit(nil) would).
+    Back with no reload when it, the cast bar, or Show turns off: the 13 unit
+    events for "player" and PLAYER_ENTERING_WORLD, only for a bar DCT hid.
+    Through `DTT.OutOfCombat("gameCastBar")`. Not checked: whether the
+    game's bar registers other events at load that this does not give back.
+  - Settings after the clip zones: "Cast bar" (greyed with Show Off or no
+    cast API: Classic Era), "Cast time" and "Hide the game's cast bar"
+    (greyed while the cast bar is off). `Greyed` uses the initializer's own
+    AddModifyPredicate and AddEvaluateStateCVar.
+  - `/dct probe_cast on|off` (no word toggles): an API line, then per event
+    the castBarID, combat or calm, `C_Secrets.ShouldUnitSpellCastingBeSecret`,
+    and for each info call whether name, text, start, end, and lock are
+    secret, plain, or nil, and the duration's. NOT CHECKED in client: whether
+    your own casts are secret on Forever (the design does not depend on it).
+- Rounded Tactical frame (unreleased; Dyre, 2026-12-06: "The "tactical" skin
+  with the red border; it's corners need to be rounded"; radius 6 px):
+  Textures/TacticalFill.tga and TacticalEdge.tga (32 x 32, white, a 6 px
+  radius, a 2 px edge) from scripts/make_tactical_frame.py
+  (tests/test_tactical_frame.py checks the committed files are its output),
+  9-sliced (`SetTextureSliceMargins` 8, `Swing.TACTICAL_SLICE`), tinted with
+  the background and the border color (green or red by range). The Backdrop
+  is cleared under them. Without slices (`widget.sliced` false), the square
+  Backdrop edge stays. Gold is unchanged.
 - `/dyre debug_swing` (APIs, settings, each check and its answer, the state,
-  the weapon subclass, near) and `/dyre swing_reset`.
+  the weapon subclass, near, and a cast line: available, settings, game bars
+  hidden, casting, text binding, spark, rounded) and `/dyre swing_reset`.
 - Reference AddOns, facts only (no license in either, never copy code):
   ForeverHunterDeadzone (PLAYER_SWING; the four states; polls range) and
   WeaponSwingTimer SixxFix (the class-free order; class spell lists; polls
@@ -890,7 +979,9 @@ right after the saved settings load, so it works without the threat API.
   PetTaunt.lua, TankButtons.lua, Pull.lua, TankProbe.lua, GroupSettings.lua,
   Swing.lua, loaded in that order (no Bindings.xml: the Toolkit's); the
   threat icons Textures/ShieldFill.tga, ShieldEdge.tga, SwordsFill.tga,
-  SwordsEdge.tga (from the Toolkit; made by its scripts/make_icons.py).
+  SwordsEdge.tga (from the Toolkit; made by its scripts/make_icons.py), and
+  the Tactical frame Textures/TacticalFill.tga, TacticalEdge.tga (made by
+  scripts/make_tactical_frame.py).
 - tests/run.lua: the Lua 5.1 entry; it runs tests/tank.lua (threat, tank,
   Pet Taunt; moved from the Toolkit), tests/swing.lua, and tests/dct.lua
   (gate, copy, commands, page, package). They load the Toolkit's files from
@@ -902,7 +993,7 @@ right after the saved settings load, so it works without the threat API.
 - tests/test_*.py: the release helpers. docs/RELEASE_PLAN.md: the release
   process and the release order with the Toolkit.
 - Package only the TOC, the nine runtime files, LICENSE, and
-  the four textures, under `DyresCombatTools/`, named
+  the six textures, under `DyresCombatTools/`, named
   `DyresCombatTools-<version>-forever.zip`, with `release.json` for WowUp.
 
 ## Client and API verification

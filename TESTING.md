@@ -93,15 +93,57 @@ prints the checks and the state; `/dct swing_reset` puts the frame back.
       Shoot ("auto-repeat off" 0.05 to 0.09 s after "move start", early in
       the bar too, and a shot in its wind-up is interrupted); Shoot starts
       only when pressed again; the first shot comes about 0.6 s after.
+      Spam-macro result (Dyre's Warlock, a 1.13 s wand, 2026-12-06): the
+      next shot came 0.7 to 1.1 s after the move stopped; moves stopped at
+      +0.33 and +0.65 gave shots at +1.37 and +1.39. Still open: the
+      standing gap with the macro spammed, and with one press.
+- [ ] Wand red zone (Forever, Warlock or Mage with a wand): the last 0.5 s
+      of the ranged bar is red, with HOLD STILL there and STOP while moving.
+      "Wand: red zone (seconds)" moves its edge at once; the gold mark is at
+      0.50. Spam a /cast !Shoot macro and strafe, stopping before the red
+      zone: the next shot comes about on time (probe_arat gap). "Hold still
+      cues" off: no zone. A Hunter with a wand keeps Auto Shot's zone.
 - [ ] SHOOT STOPPED (Forever, Warlock or Mage with a wand): in combat with an
       enemy target, start Shoot, then strafe: the box turns red and says
       SHOOT STOPPED, and the ranged row's label too. It stays after you stop
       moving and goes when you press Shoot, change target, or leave combat.
       Stop Shoot yourself while standing, or let the target die: no cue.
       "Hold still cues" off: no cue. Classic Era: the same on the range box.
+- [ ] Cast bar (Forever; turn on "Cast bar"): a cast shows on the box's top
+      line, the swing bars' width, yellow, with the spell name under it on the
+      first swing row and the time right of the box. A channel is green,
+      drains, and says the game's "Channeling". The box does not change size
+      at the cast's start or end. The look: next to the game's own bar, does
+      it match John's hand-aligned setup? Does the name over the first row
+      read well, and feel right?
+- [ ] Cast bar spark: a thin spark rides the fill's right end, for casts and
+      channels. If it sits still or is missing, `/dct debug_swing` "spark="
+      says whether it was anchored; if it does not follow, ship without it.
+- [ ] Cast bar time: the default text format of the client's duration text
+      binding (is it "1.6 s", "1.6", or "2"?). "Cast time" Left and Inside
+      move it; Off hides it. Next to a target frame, Left keeps it clear.
+- [ ] Cast bar edges: pushback (take damage while casting) moves the fill
+      back; an interrupt (a mob's kick, or move during a cast) shows red with
+      the game's word for a second; spam a cast macro: failed presses do not
+      flash the bar. Hunter: HOLD STILL or STOP during a cast shows over the
+      name. /reload mid-channel: the bar comes back.
+- [ ] Hide the game's cast bar: on, the game's player cast bar stays hidden
+      for casts and channels; off, it shows again from the next cast with no
+      reload. Edit Mode still shows it to place. With Quartz or another cast
+      bar AddOn that hides it: DCT never turns it back on. No taint warning
+      (`/console taintLog 1`, then check Logs	aint.log).
+- [ ] Secret casts: `/dct probe_cast on`, then cast and channel out of
+      combat and in combat. Send the chat lines. They say whether the name,
+      text, times, and the "cannot be interrupted" flag are secret for your
+      own casts, and whether the duration object is. `/dct probe_cast off`.
+- [ ] Classic Era: the three cast rows are there and greyed; the game's cast
+      bar is never touched.
 - [ ] Turn "Range box" off: no state text, the theme's edge; `/dct
       debug_swing` says "swing checks: none". Theme "Tactical black and red":
-      flat bars, thin red edge. Width, size, and opacity sliders apply at once.
+      flat bars, a thin red edge with rounded corners (6 px) at every size
+      and scale; it turns green and red with range. Classic Era: rounded too
+      if the client draws 9-slices (`/dct debug_swing` "rounded="), else the
+      square edge. Width, size, and opacity sliders apply at once.
 - [ ] Classic Era: no bars (no PLAYER_SWING); the range box still works.
 - [ ] Clip zones (level 20 or more, Aimed Shot): first the rule. Run
       `/run CF=CreateFrame("Frame") CF:SetScript("OnEvent",function(_,e,a,b,c) print(format("%.2f",GetTime()),e,a,b,c) end)`

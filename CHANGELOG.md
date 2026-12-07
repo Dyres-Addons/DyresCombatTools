@@ -5,6 +5,12 @@ first. The release builder copies the section for the TOC version into the
 GitHub release notes and the CurseForge changelog, and fails if that section
 is missing.
 
+## 1.5.0
+### Features
+- The swing timer can show your own cast bar, right at its top and lined up with the swing bars, so you don't have to line up the game's cast bar by hand anymore. The spell name shows under the bar and the cast time to its right, like the game's own bar, and the swing bars never move when you cast. Turn on "Cast bar" in the Swing Timer settings, and turn on "Hide the game's cast bar" if you only want ours. If your swing timer sits next to your target frame, move the time with "Cast time". For WoW: Forever.
+- The Tactical theme has rounded corners now.
+- Wand users who spam a Shoot macro get a red zone at the end of the wand's bar, like the Hunter's Auto Shot zone. Stop moving before it and your next shot comes on time. It says HOLD STILL in the zone and STOP if you move there. You pick how long it is with "Wand: red zone (seconds)" in the Swing Timer settings, from 0.2 to 1 second (0.5 by default), because everyone's timing is a bit different. Thanks to apancy on CurseForge for the idea.
+
 ## 1.3.0
 
 ### Features
