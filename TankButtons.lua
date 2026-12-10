@@ -49,7 +49,6 @@ local HIDE_DELAY = 30
 local BUTTON_SIZE = 30
 local BUTTON_GAP = 4
 local PADDING = 4
-local BAR_POINT = {point = "CENTER", relativePoint = "CENTER", x = 0, y = -180}
 local MARKER_ICON = "Interface\\TargetingFrame\\UI-RaidTargetingIcon_"
 local SKULL = 8
 local LABEL_FONT = "GameFontNormalSmall"
@@ -384,7 +383,7 @@ function DTT.InitializeButtons()
     bar = CreateFrame("Frame", PREFIX .. "TankBar", UIParent)
     ns.toolkit.CreateWidget({
         addon = DTT.ADDON, key = "tankBar", title = "Tank buttons", frame = bar, store = DTT.db.bar,
-        width = BUTTON_SIZE + PADDING * 2, height = BUTTON_SIZE + PADDING * 2, point = BAR_POINT,
+        width = BUTTON_SIZE + PADDING * 2, height = BUTTON_SIZE + PADDING * 2, point = DTT.BAR_POINT,
         sizes = {scale = true}, mouse = "always", hint = "Tank buttons",
         onUnlock = function() DTT.UpdateBarShown() end,
     })

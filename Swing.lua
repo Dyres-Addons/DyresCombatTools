@@ -1799,7 +1799,7 @@ local function Build()
     widget = ns.toolkit.CreateWidget({
         addon = DTT.ADDON, key = "swing", title = "Swing timer", name = "DyresCombatToolsSwingTimer",
         store = DB().frame, width = Swing.WIDTH.default, height = 60,
-        point = {"CENTER", "CENTER", 0, -160},
+        point = DTT.SWING_POINT,
         -- Opacity is this file's own, in and out of combat (Swing.Opacity).
         sizes = {scale = true, width = Swing.WIDTH},
         measure = function() return Measure() end,

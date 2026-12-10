@@ -1121,3 +1121,55 @@ test("rounded Tactical frame: 9-slices in the theme's colors; Gold keeps its Bac
     equal(widget.box.lastSetBackdrop[1].edgeFile, "Interface\\Tooltips\\UI-Tooltip-Border")
     equal(state.swing.Rounded(), false)
 end)
+
+-- Default places (Dyre, 2026-12-08: "make these the defaults for new
+-- players"): the swing timer under the character, the tank bar at the top.
+-- The Toolkit saves a place on a drag and when a widget's content size
+-- changes (Layout.lua MoveTo), so the save rules are tested on SanitizeDB.
+local function Point(point)
+    return table.concat({point.point, point.relativePoint, point.x, point.y}, ",")
+end
+
+test("default places: a new character gets the swing timer under the character and the tank bar at the top", function()
+    local state = SwingFixture({db = nil, known = {75}, subclass = 2})
+    equal(Point(state.widget.dyre.point), "TOP,CENTER,0,-185", "its top edge 185 below the center")
+    local bar = state.env.DyresToolkitTankBar
+    equal(Point(bar.dyre.point), "CENTER,TOP,-4,-29", "from the top: on screen on any UI size")
+    local SanitizeDB = state.ns.SanitizeDB
+    local fresh = SanitizeDB(nil)
+    equal(fresh.placeDefaults, 1)
+    equal(fresh.swing.frame.position, nil, "no place saved: the new default applies")
+    equal(fresh.bar.position, nil)
+    local imported = SanitizeDB({toolkitImported = true})
+    equal(imported.bar.position, nil, "a new character with nothing from Dyre's Toolkit: the new places")
+    equal(SanitizeDB({}).bar.position, nil, "the profile's Defaults: the new places")
+end)
+
+test("default places: an existing save with no place keeps the old default, written once", function()
+    local state = SwingFixture({known = {75}, subclass = 2})
+    local SanitizeDB = state.ns.SanitizeDB
+    local old = SanitizeDB({placeSaves = 1, swing = {show = "combat"}, bar = {scale = 100}})
+    equal(Point(old.swing.frame.position), "CENTER,CENTER,0,-160", "the swing timer stays where it was")
+    equal(Point(old.bar.position), "CENTER,CENTER,0,-180", "the tank bar stays where it was")
+    equal(old.placeDefaults, 1)
+    old.swing.frame.position = nil
+    equal(SanitizeDB(old).swing.frame.position, nil, "written once only: the marker is there")
+    local toolkit = SanitizeDB({toolkitImported = true, bar = {scale = 100}, swing = {show = "always"}})
+    equal(Point(toolkit.bar.position), "CENTER,CENTER,0,-180", "copied from Dyre's Toolkit: the old places")
+    equal(Point(toolkit.swing.frame.position), "CENTER,CENTER,0,-160")
+end)
+
+test("default places: an existing save with a place keeps it; Reset position gives the new place", function()
+    local state = SwingFixture({known = {75}, subclass = 2})
+    local dragged = {point = "CENTER", relativePoint = "BOTTOMLEFT", x = 1066.67, y = 394.5, anchor = "TOP",
+        width = 220, height = 41}
+    local bar = {point = "CENTER", relativePoint = "BOTTOMLEFT", x = 1062.78, y = 1170.56}
+    local kept = state.ns.SanitizeDB({placeSaves = 1, swing = {frame = {position = dragged}},
+        bar = {position = bar}})
+    equal(kept.swing.frame.position, dragged, "kept as it was")
+    equal(kept.bar.position, bar)
+    state.env.SlashCmdList.DYRESCOMBATTOOLS("swing_reset")
+    equal(state.env.DyresCombatToolsCharDB.swing.frame.position, nil, "reset: no place saved")
+    local last = state.widget.points[#state.widget.points]
+    equal(table.concat({last[1], last[3], last[4], last[5]}, ","), "TOP,CENTER,0,-185", "the new default place")
+end)

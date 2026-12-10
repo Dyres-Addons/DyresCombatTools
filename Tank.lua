@@ -100,6 +100,20 @@ DTT.THREAT_MODES = {"auto", "tank", "dps"}
 -- becomes "left" once.
 DTT.PLATE_PLACES = {"left", "right", "above", "below"}
 DTT.PLACE_SAVES = 1
+-- The widgets' default places (Dyre, 2026-12-08: "make these the defaults for
+-- new players"; the places on his Priest): the swing timer under the
+-- character (its top edge 185 units below the screen's center: it grows
+-- from its top), the tank bar at the top of the screen (its center 29 units
+-- below the top edge, 4 left of center; from the top, so it stays on screen
+-- on a smaller UI). The Toolkit's widget saves a place only when the player
+-- drags it, so a save from before PLACE_DEFAULTS 1 with no place gets the
+-- old default written in once (the DDT 1.10.0 way): existing players do not
+-- move. Reset position and the profile's Defaults give the new places.
+DTT.PLACE_DEFAULTS = 1
+DTT.SWING_POINT = {point = "TOP", relativePoint = "CENTER", x = 0, y = -185}
+DTT.BAR_POINT = {point = "CENTER", relativePoint = "TOP", x = -4, y = -29}
+DTT.OLD_SWING_POINT = {point = "CENTER", relativePoint = "CENTER", x = 0, y = -160}
+DTT.OLD_BAR_POINT = {point = "CENTER", relativePoint = "CENTER", x = 0, y = -180}
 -- The tank bar: "auto" shows it while you tank (Threat.lua TankBarWanted:
 -- group role Tank or raid main tank, Defensive Stance, Bear Form, Righteous
 -- Fury; the same rule as the threat view); "always"
@@ -370,9 +384,30 @@ end
 -- table can never break DCT. All warnings are on by default (Dyre, 2026-11-10:
 -- "Warnings on by default, but a user can toggle them off"). bar is the
 -- widget's own store (place and scale; Widgets.lua repairs it).
+-- A save made before the new default places (DCT's markers, or what the
+-- Toolkit copy brings); a new character, or the profile's Defaults, is not.
+local function OldPlaces(db)
+    return db.placeDefaults ~= DTT.PLACE_DEFAULTS and (db.placeSaves ~= nil or db.scaleSaves ~= nil
+        or db.soundSaves ~= nil or db.bar ~= nil or db.swing ~= nil)
+end
+
+local function Place(point)
+    return {point = point.point, relativePoint = point.relativePoint, x = point.x, y = point.y}
+end
+
+-- The old default place, written once into a widget's store with no place.
+local function KeepOldPlaces(out)
+    if type(out.bar.position) ~= "table" then
+        out.bar.position = Place(DTT.OLD_BAR_POINT)
+    end
+    if type(out.swing.frame) == "table" and type(out.swing.frame.position) ~= "table" then
+        out.swing.frame.position = Place(DTT.OLD_SWING_POINT)
+    end
+end
+
 function DTT.SanitizeDB(db, classFile)
     db = type(db) == "table" and db or {}
-    return {
+    local out = {
         plateThreat = Flag(db.plateThreat, true),
         targetThreat = Flag(db.targetThreat, true),
         threatMode = OneOf(db.threatMode, DTT.THREAT_MODES),
@@ -417,7 +452,12 @@ function DTT.SanitizeDB(db, classFile)
         -- The one-time copy from Dyre's Toolkit ran on this character (never
         -- copied with a profile).
         toolkitImported = db.toolkitImported == true,
+        placeDefaults = DTT.PLACE_DEFAULTS,
     }
+    if OldPlaces(db) then
+        KeepOldPlaces(out)
+    end
+    return out
 end
 
 -- The one-time copy from Dyre's Toolkit ---------------------------------------------

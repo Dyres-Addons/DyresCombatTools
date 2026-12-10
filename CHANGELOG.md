@@ -5,6 +5,10 @@ first. The release builder copies the section for the TOC version into the
 GitHub release notes and the CurseForge changelog, and fails if that section
 is missing.
 
+## 1.5.1
+### Other changes
+- New players start with the swing timer just under their character and the tank bar at the top of the screen, where I keep mine. If you already play with DCT, your swing timer and tank bar stay right where they are.
+
 ## 1.5.0
 ### Features
 - The swing timer can show your own cast bar, right at its top and lined up with the swing bars, so you don't have to line up the game's cast bar by hand anymore. The spell name shows under the bar and the cast time to its right, like the game's own bar, and the swing bars never move when you cast. Turn on "Cast bar" in the Swing Timer settings, and turn on "Hide the game's cast bar" if you only want ours. If your swing timer sits next to your target frame, move the time with "Cast time". For WoW: Forever.

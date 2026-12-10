@@ -159,6 +159,20 @@ PLAYER_LOGIN calls `ns.InitializeTank` after the toolkit's own settings.
   no switch. The core settings above (unlocked, grid, snap, minimap) have
   none. The pull slider has the number at its right and the
   gold default mark (`ns.AddDefaultTick`), as every toolkit slider must.
+- Default places (unreleased; Dyre, 2026-12-08: "make these the defaults
+  for new players", the places on his Priest, Dyre Shadow, on a 2133 x 1200
+  UI): the swing timer `DTT.SWING_POINT` {TOP, CENTER, 0, -185} (its top
+  edge; it grows from its top) and the tank bar `DTT.BAR_POINT` {CENTER, TOP,
+  -4, -29} (from the screen's top, so it stays on screen on a smaller UI;
+  the bar keeps its center as it lays out). Was {CENTER, CENTER, 0, -160}
+  and {CENTER, CENTER, 0, -180}. The Toolkit's widget saves a place on a
+  drag and whenever its content size changes after setup (Layout.lua
+  ResizeFromCenter calls MoveTo, which saves), so most existing saves have
+  a place; one with none would move. So SanitizeDB writes the old default
+  into a widget store with no place, once, for a save from before
+  `placeDefaults` 1 (one with placeSaves, scaleSaves, soundSaves, bar, or
+  swing: also a Toolkit copy). A new character and the profile's Defaults
+  (`{}`) get the new places; Reset position too.
 - Tank bar layout (1.1.0; Dyre, 2026-11-27, Toolkit 2.18.0's button bars,
   after a CurseForge player asked MTF for vertical bars): with
   `DyresToolkit.BAR_LAYOUT_VERSION` 1 (`DTT.HasBarLayout`, a feature test),
