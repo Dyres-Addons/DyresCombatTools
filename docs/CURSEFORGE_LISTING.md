@@ -58,7 +58,7 @@ These tools used to be part of Dyre's Toolkit. I gave them their own AddOn so pl
 - **DPS and healer view.** The icon is crossed swords. It's green while you're safe and yellow as you get close on your target. It turns orange when you pass the tank, and red when the mob is on you.
 - **Auto view.** This is the default. You get the tank view when you're the group's tank, or in Bear Form, Defensive Stance, or Righteous Fury, and the DPS and healer view the rest of the time.
 - **Threat sounds.** A sound plays for red and for LOSING, so you hear it while your eyes are on the boss. The sounds play only in a group, unless you turn on "Threat sounds when solo". Pick a game warning sound, a sound from Dyre's Sounds if you have it, or None.
-- **Pull bars.** In a party, the tank view shows a thin bar per party member under each nameplate. The bar is full when that player pulls the mob off you.
+- **Pull bars.** In a party, the tank view shows a thin bar per party member under each nameplate. The bar is full when that player pulls the mob off you. You pick how thick the bars are.
 - You can move and resize the labels with sliders.
 
 ### Swing timer and range box

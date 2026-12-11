@@ -483,7 +483,7 @@ PLAYER_LOGIN calls `ns.InitializeTank` after the toolkit's own settings.
   (UnitThreatSituation), so this works on Forever plates.
 - Pull bars (`pullBars`, "Pull bars under nameplates", on by default): tank
   view, in a party, not a raid. Under each enemy plate's health bar, one
-  StatusBar (3 px, 1 px gap, 0-100) per party member in its class color,
+  StatusBar (`pullBarHeight` px, 1 px gap, 0-100) per party member in its class color,
   `SetValue` with `UnitDetailedThreatSituation(member, mob)`'s scaled
   percent as it comes, secret or plain, never compared or computed (only
   `type` and `issecretvalue`); no value hides that bar, and the shown bars
@@ -497,6 +497,15 @@ PLAYER_LOGIN calls `ns.InitializeTank` after the toolkit's own settings.
   nil, the bars never show there; then turn the setting off by default and
   say so here. `/dct debug_threat` prints each party member's and pet's
   values on the target and on the first hostile plate.
+- Pull bar height (unreleased; Dyre, 2026-12-10, after dyne221 on CurseForge
+  asked to adjust the bars' thickness and how many show): `pullBarHeight`,
+  whole pixels 2 to 8, default 3 (the old fixed height;
+  `DTT.SanitizeBarHeight`), in the profile part. Slider "Pull bar height"
+  after "Pull bars under nameplates", "N px", the gold default mark, greyed
+  while Group Warnings or the pull bars are off. A change applies at once
+  (`RefreshThreat`), also in combat: plain frames. Not built: showing only
+  the highest bars. Ranking needs a compare, and the members' values on a
+  plate are secret.
 - Pet Taunt warning (PetTaunt.lua, DBR 1.5.0's code): in a group where you
   are not the designated tank, Growl, Torment, or Suffering on autocast; a
   message box widget ("DyresCombatToolsWarning") and a chat line, when it

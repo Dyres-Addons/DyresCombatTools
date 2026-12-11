@@ -2,7 +2,7 @@
 ## Title: Dyre's Threat and Combat Tools
 ## Notes: Threat warnings for every player, a swing timer with a range box, and tank tools: markers, pings, and pull countdowns
 ## Author: Dyre
-## Version: 1.5.1
+## Version: 1.6.0
 ## IconTexture: Interface\Icons\Ability_Warrior_DefensiveStance
 ## Category: Dyre's AddOns
 ## OptionalDeps: DyresToolkit, DyresSounds

@@ -5,6 +5,10 @@ first. The release builder copies the section for the TOC version into the
 GitHub release notes and the CurseForge changelog, and fails if that section
 is missing.
 
+## 1.6.0
+### Features
+- You can make the pull bars under nameplates thicker or thinner. Set "Pull bar height" under Group Warnings. Thanks to dyne221 on CurseForge for the idea.
+
 ## 1.5.1
 ### Other changes
 - New players start with the swing timer just under their character and the tank bar at the top of the screen, where I keep mine. If you already play with DCT, your swing timer and tank bar stay right where they are.

@@ -50,7 +50,8 @@ Toolkit, once.
     choice plays once so you can hear it. The sounds play only in a party
     or raid, unless you turn on "Threat sounds when solo".
   - Pull bars (tank view, in a party): a thin bar per party member under
-    each enemy nameplate, full when that member pulls the mob.
+    each enemy nameplate, full when that member pulls the mob. "Pull bar
+    height" sets how thick they are (2 to 8 pixels, 3 by default).
   - Where Forever hides the threat state in combat, the percent shows in white.
   - Move the labels: left/right and up/down sliders (-50 to 50 pixels) for
     the nameplate labels and for the target label, which also set the gap.

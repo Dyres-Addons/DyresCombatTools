@@ -218,8 +218,25 @@ local function Slider(variable, name, key, minimum, maximum, default, format, sa
         options:SetLabelFormatter(MinimalSliderWithSteppersMixin.Label.Right,
             function(value) return string.format(format, value) end)
     end
-    ns.AddDefaultTick(Settings.CreateSlider(category, setting, options, tooltip),
-        {min = minimum, max = maximum, default = default})
+    local initializer = Settings.CreateSlider(category, setting, options, tooltip)
+    ns.AddDefaultTick(initializer, {min = minimum, max = maximum, default = default})
+    return initializer
+end
+
+-- A row greyed while predicate() is false, checked again when a watched
+-- setting changes (the initializer's own methods; none on an older client).
+local function Greyed(initializer, predicate, watch)
+    if type(initializer) == "table" then
+        if type(initializer.AddModifyPredicate) == "function" then
+            initializer:AddModifyPredicate(predicate)
+        end
+        if type(initializer.AddEvaluateStateCVar) == "function" then
+            for _, variable in ipairs(watch) do
+                initializer:AddEvaluateStateCVar(variable)
+            end
+        end
+    end
+    return initializer
 end
 
 -- Each label slider's default (and gold mark) is its own (DTT.LABEL_DEFAULTS).
@@ -304,6 +321,12 @@ function DTT.InitializeGroupSettings()
     Checkbox("DYRE_PULL_BARS", "Pull bars under nameplates", "pullBars", true,
         "Shows a thin threat bar for each party member under enemy nameplates while you tank in a party.",
         DTT.RefreshThreat)
+    -- Greyed while the pull bars or Group Warnings are off.
+    Greyed(Slider("DYRE_PULL_BAR_HEIGHT", "Pull bar height", "pullBarHeight", DTT.BAR_HEIGHT_MIN,
+        DTT.BAR_HEIGHT_MAX, DTT.DEFAULT_BAR_HEIGHT, "%d px", DTT.SanitizeBarHeight,
+        "Sets how thick each pull bar under the nameplates is.", DTT.RefreshThreat),
+        function() return DTT.db.groupWarnings ~= false and DTT.db.pullBars ~= false end,
+        {"DYRE_GROUP_WARNINGS", "DYRE_PULL_BARS"})
     -- Only Dyre's own display; sending has no setting (Dyre,
     -- 2026-11-11, read the old "Auto" as the send path).
     Checkbox("DYRE_PULL_DISPLAY", "Dyre's countdown on screen", "pullDisplay", true,

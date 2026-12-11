@@ -56,7 +56,7 @@ local DTT = ns.tank
 -- target label keeps its readable percent and early yellow.
 --
 -- Pull bars, nameplates in the tank view, in a party (not a raid): under
--- each enemy plate's health bar, one thin bar per party member in its class
+-- each enemy plate's health bar, one thin bar (pullBarHeight px) per party member in its class
 -- color, filled to that member's scaled threat on the mob (100 pulls it).
 -- The value goes to StatusBar:SetValue as it comes, secret or not, never
 -- compared or computed; no value (not on the threat list) hides that bar.
@@ -84,7 +84,7 @@ local LOSING = {word = "LOSING", color = ORANGE, wordOnly = true}
 -- The red and losing sounds are the player's choices (Tank.lua DTT.SOUNDS;
 -- defaults: raid warning and quest failed, so the two can be told apart).
 local LOSING_GAP = 2
-local PULL_BAR_HEIGHT, PULL_BAR_GAP = 3, 1
+local PULL_BAR_GAP = 1
 local PULL_BAR_TEXTURE = "Interface\\TargetingFrame\\UI-StatusBar"
 local PARTY_SIZE = 4
 -- A member's bar color when its class does not read.
@@ -891,7 +891,6 @@ local function NewPullBars()
         local bar = CreateFrame("StatusBar", nil, holder)
         bar:SetStatusBarTexture(PULL_BAR_TEXTURE)
         bar:SetMinMaxValues(0, 100)
-        bar:SetHeight(PULL_BAR_HEIGHT)
         bar.back = bar:CreateTexture(nil, "BACKGROUND")
         bar.back:SetAllPoints(bar)
         bar.back:SetColorTexture(0, 0, 0, 0.5)
@@ -921,6 +920,8 @@ local function UpdatePullBars(unit, anchor)
         holder:SetPoint("TOPRIGHT", anchor, "BOTTOMRIGHT", 0, -PULL_BAR_GAP)
     end
     local mob = ReadUnit(unit)
+    -- The player's height (pullBarHeight, 2-8 px), set again on a change.
+    local height = DTT.SanitizeBarHeight(DTT.db.pullBarHeight)
     local shown = 0
     for slot = 1, PARTY_SIZE do
         local bar, member = holder.bars[slot], "party" .. slot
@@ -933,11 +934,15 @@ local function UpdatePullBars(unit, anchor)
             end
         end
         if has then
-            local y = -shown * (PULL_BAR_HEIGHT + PULL_BAR_GAP)
+            local y = -shown * (height + PULL_BAR_GAP)
             shown = shown + 1
             bar:ClearAllPoints()
             bar:SetPoint("TOPLEFT", holder, "TOPLEFT", 0, y)
             bar:SetPoint("TOPRIGHT", holder, "TOPRIGHT", 0, y)
+            if bar.height ~= height then
+                bar.height = height
+                bar:SetHeight(height)
+            end
             bar:SetStatusBarColor(MemberColor(member, slot))
             bar:SetValue(scaled)
             bar:Show()
@@ -945,7 +950,7 @@ local function UpdatePullBars(unit, anchor)
             bar:Hide()
         end
     end
-    holder:SetHeight(math.max(1, shown * (PULL_BAR_HEIGHT + PULL_BAR_GAP)))
+    holder:SetHeight(math.max(1, shown * (height + PULL_BAR_GAP)))
     holder:SetShown(shown > 0)
     return shown > 0 and holder or nil
 end

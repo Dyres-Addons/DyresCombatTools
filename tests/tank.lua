@@ -2251,6 +2251,45 @@ test("pull bars sit under the health bar; a label placed below goes under them",
     equal(label.points[1][2], state.plates.nameplate1.bar, "right: beside the health bar")
 end)
 
+-- Dyre, 2026-12-10, after dyne221 on CurseForge asked for thicker bars.
+test("pull bar height: a 2 to 8 px slider, 3 by default, applied at once and greyed with the bars off", function()
+    local state = Party({others = {party1 = {nameplate1 = {false, 0, 60}}, party2 = {nameplate1 = {false, 0, 30}}},
+        globals = {MinimalSliderWithSteppersMixin = {Label = {Right = "RIGHT"}}}})
+    Plate(state, "nameplate1", {true, 3, 100})
+    state.fire("NAME_PLATE_UNIT_ADDED", "nameplate1")
+    local holder = Bars(state, "nameplate1")
+    equal(state.env.DyresCombatToolsCharDB.pullBarHeight, 3, "the old height is the default")
+    equal(holder.bars[1].lastSetHeight[1], 3)
+    equal(holder.lastSetHeight[1], 8, "two bars of 3 and a gap of 1 each")
+    local slider = state.sliders.DYRE_PULL_BAR_HEIGHT
+    equal(slider.options.formatter(5), "5 px")
+    equal(slider.dyreDefault.default, 3, "the gold mark at the default")
+    equal(slider.dyreDefault.min, 2)
+    equal(slider.dyreDefault.max, 8)
+    state.settings.DYRE_PULL_BAR_HEIGHT:SetValue(6)
+    equal(holder.bars[1].lastSetHeight[1], 6, "at once")
+    equal(holder.bars[2].lastSetHeight[1], 6)
+    equal(holder.bars[2].points[1][5], -7, "the second bar under the first, with its gap")
+    equal(holder.lastSetHeight[1], 14)
+    state.settings.DYRE_PULL_BAR_HEIGHT:SetValue(20)
+    equal(state.env.DyresCombatToolsCharDB.pullBarHeight, 8, "clamped")
+    equal(state.ns.SanitizeDB({pullBarHeight = 1.5}).pullBarHeight, 3, "a bad save is the default")
+    equal(state.ns.SanitizeDB({}).pullBarHeight, 3, "profile Defaults")
+    local function Modifiable()
+        for _, predicate in ipairs(slider.predicates) do
+            if not predicate() then return false end
+        end
+        return true
+    end
+    equal(Modifiable(), true)
+    equal(table.concat(slider.watched, ","), "DYRE_GROUP_WARNINGS,DYRE_PULL_BARS")
+    state.settings.DYRE_PULL_BARS:SetValue(false)
+    equal(Modifiable(), false, "greyed with the pull bars off")
+    state.settings.DYRE_PULL_BARS:SetValue(true)
+    state.settings.DYRE_GROUP_WARNINGS:SetValue(false)
+    equal(Modifiable(), false, "greyed with Group Warnings off")
+end)
+
 test("/dct debug_threat lists each party member's threat on the target and the first plate", function()
     local state = Party({others = {party1 = {target = {false, 0, 40}}}})
     Plate(state, "nameplate1", {true, 3, 100})
@@ -2285,7 +2324,7 @@ test("settings page: the threat sections, then Group Warnings, then Tank Tools",
         "DYRE_TARGET_SCALE",
         "## Threat Indicators: Sounds", "DYRE_THREAT_SOUNDS", "DYRE_RED_SOUND", "DYRE_LOSING_SOUND",
         "DYRE_SOLO_SOUNDS",
-        "## Group Warnings", "DYRE_GROUP_WARNINGS", "DYRE_PULL_BARS", "DYRE_PULL_DISPLAY", "DYRE_PULL_TICK", "DYRE_PULL_GO",
+        "## Group Warnings", "DYRE_GROUP_WARNINGS", "DYRE_PULL_BARS", "DYRE_PULL_BAR_HEIGHT", "DYRE_PULL_DISPLAY", "DYRE_PULL_TICK", "DYRE_PULL_GO",
         "DYRE_DYRESCOMBATTOOLS_PULLTIMER_SCALE", "DYRE_DYRESCOMBATTOOLS_PULLTIMER_OPACITY", "DYRE_PET_TAUNT",
         "## Tank Tools", "DYRE_TANK_TOOLS", "DYRE_TANK_BAR_MODE",
         "LAYOUT", "DYRE_PULL",

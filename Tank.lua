@@ -70,6 +70,9 @@ DTT.MARKERS = {
 -- it on their crowd-control targets by default.
 DTT.DEFAULT_MARKER_ORDER = {8, 7, 6, 4, 3, 2, 1}
 DTT.PULL_MIN, DTT.PULL_MAX, DTT.DEFAULT_PULL = 1, 60, 10
+-- Pull bar height, whole pixels (Dyre, 2026-12-10, after dyne221 on
+-- CurseForge asked to adjust the bars' thickness). 3 is the old fixed height.
+DTT.BAR_HEIGHT_MIN, DTT.BAR_HEIGHT_MAX, DTT.DEFAULT_BAR_HEIGHT = 2, 8, 3
 -- Threat label offsets (Dyre, 2026-11-11), whole pixels added to the place.
 DTT.OFFSET_MIN, DTT.OFFSET_MAX = -50, 50
 -- Threat label size, whole percent of the label's base size (Dyre,
@@ -322,6 +325,13 @@ function DTT.SanitizePull(value)
     return math.max(DTT.PULL_MIN, math.min(DTT.PULL_MAX, value))
 end
 
+function DTT.SanitizeBarHeight(value)
+    if not IsWholeNumber(value) then
+        return DTT.DEFAULT_BAR_HEIGHT
+    end
+    return math.max(DTT.BAR_HEIGHT_MIN, math.min(DTT.BAR_HEIGHT_MAX, value))
+end
+
 -- A marker order: whole numbers 1 to 8, each once, at least one; else the default.
 function DTT.SanitizeMarkerOrder(order)
     if type(order) ~= "table" then
@@ -435,6 +445,7 @@ function DTT.SanitizeDB(db, classFile)
         groupWarnings = Flag(db.groupWarnings, true),
         tankTools = Flag(db.tankTools, true),
         pullBars = Flag(db.pullBars, true),
+        pullBarHeight = DTT.SanitizeBarHeight(db.pullBarHeight),
         petTaunt = Flag(db.petTaunt, true),
         barMode = OneOf(db.barMode, DTT.BAR_MODES),
         -- A checkbox since round 9; the old "auto" and "always" are on,
