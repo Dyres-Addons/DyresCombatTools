@@ -71,8 +71,13 @@ DTT.MARKERS = {
 DTT.DEFAULT_MARKER_ORDER = {8, 7, 6, 4, 3, 2, 1}
 DTT.PULL_MIN, DTT.PULL_MAX, DTT.DEFAULT_PULL = 1, 60, 10
 -- Pull bar height, whole pixels (Dyre, 2026-12-10, after dyne221 on
--- CurseForge asked to adjust the bars' thickness). 3 is the old fixed height.
-DTT.BAR_HEIGHT_MIN, DTT.BAR_HEIGHT_MAX, DTT.DEFAULT_BAR_HEIGHT = 2, 8, 3
+-- CurseForge asked to adjust the bars' thickness). Default 6 (Dyre,
+-- 2026-12-11: "3, you don't even really see them"); 3 was the old fixed height.
+-- Up to 12 (Dyre, 2026-12-11: "up to I think 12px (2x default)").
+DTT.BAR_HEIGHT_MIN, DTT.BAR_HEIGHT_MAX, DTT.DEFAULT_BAR_HEIGHT = 2, 12, 6
+-- Saves before BAR_HEIGHT_SAVES 1 hold 3 for everyone (1.6.0 wrote the old
+-- default), so a saved 3 becomes the new default once; another value stays.
+DTT.OLD_BAR_HEIGHT, DTT.BAR_HEIGHT_SAVES = 3, 1
 -- Threat label offsets (Dyre, 2026-11-11), whole pixels added to the place.
 DTT.OFFSET_MIN, DTT.OFFSET_MAX = -50, 50
 -- Threat label size, whole percent of the label's base size (Dyre,
@@ -332,6 +337,13 @@ function DTT.SanitizeBarHeight(value)
     return math.max(DTT.BAR_HEIGHT_MIN, math.min(DTT.BAR_HEIGHT_MAX, value))
 end
 
+local function BarHeight(db)
+    if db.barHeightSaves ~= DTT.BAR_HEIGHT_SAVES and db.pullBarHeight == DTT.OLD_BAR_HEIGHT then
+        return DTT.DEFAULT_BAR_HEIGHT
+    end
+    return DTT.SanitizeBarHeight(db.pullBarHeight)
+end
+
 -- A marker order: whole numbers 1 to 8, each once, at least one; else the default.
 function DTT.SanitizeMarkerOrder(order)
     if type(order) ~= "table" then
@@ -445,7 +457,8 @@ function DTT.SanitizeDB(db, classFile)
         groupWarnings = Flag(db.groupWarnings, true),
         tankTools = Flag(db.tankTools, true),
         pullBars = Flag(db.pullBars, true),
-        pullBarHeight = DTT.SanitizeBarHeight(db.pullBarHeight),
+        pullBarHeight = BarHeight(db),
+        barHeightSaves = DTT.BAR_HEIGHT_SAVES,
         petTaunt = Flag(db.petTaunt, true),
         barMode = OneOf(db.barMode, DTT.BAR_MODES),
         -- A checkbox since round 9; the old "auto" and "always" are on,
@@ -555,7 +568,7 @@ end
 
 local USAGE = "Use /dct (settings), /dct pull [seconds], /dct reset, /dct swing_reset, /dct debug, "
     .. "/dct debug_threat, /dct debug_taunts, /dct debug_dots, /dct debug_swing, /dct probe_arat [on|off], "
-    .. "or /dct probe_cast [on|off]."
+    .. "/dct probe_cast [on|off], or /dct probe_bars [on|off]."
 local UNAVAILABLE = "The threat labels and tank tools are off on this client: "
 
 -- /dct words. "" opens the settings. The swing timer's words (swing_reset,
@@ -602,6 +615,16 @@ end
 -- Runs a /dct command: the swing timer's words first (Swing.lua), then ours.
 function DTT.HandleCommand(message)
     if ns.HandleSwingCommand and ns.HandleSwingCommand(message) then
+        return true
+    end
+    -- /dct probe_bars on, off, or a toggle: pull bars solo, with your own bar
+    -- (Threat.lua barProbe; session only).
+    local probe = type(message) == "string" and message:match("^%s*(.-)%s*$"):lower():gsub("%s+", " ")
+    if (probe == "probe_bars" or probe == "probe_bars on" or probe == "probe_bars off") and DTT.SetBarProbe then
+        local on = probe == "probe_bars on" or (probe == "probe_bars" and not DTT.BarProbeOn())
+        DTT.SetBarProbe(on)
+        DTT.Report(on and ("probe_bars on: pull bars show solo, with your own bar last. Fight a mob, then type "
+            .. "/dct debug_threat. /dct probe_bars off turns it off.") or "probe_bars off.")
         return true
     end
     local command, argument = DTT.ParseCommand(message)

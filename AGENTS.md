@@ -492,20 +492,41 @@ PLAYER_LOGIN calls `ns.InitializeTank` after the toolkit's own settings.
   made at a plate's first show and reused, so they change in combat; events
   only (threat, plate, target, group). A label placed below goes under the
   bars. DIES placed "below" on plates (a player's own place) can overlap
-  them; the default places cannot. Not yet proven in client: if
-  `/dct debug_threat` in a group shows party members' values on a plate as
-  nil, the bars never show there; then turn the setting off by default and
-  say so here. `/dct debug_threat` prints each party member's and pet's
+  them; the default places cannot. Seen in client (Dyre's screenshot,
+  2026-12-11, artwork/screenshots/pull-bars.png): four party bars of
+  different lengths under Rhahk'Zor's plate, so party members' values do
+  reach a plate's bars on Forever. `/dct debug_threat` prints each party member's and pet's
   values on the target and on the first hostile plate.
 - Pull bar height (unreleased; Dyre, 2026-12-10, after dyne221 on CurseForge
   asked to adjust the bars' thickness and how many show): `pullBarHeight`,
-  whole pixels 2 to 8, default 3 (the old fixed height;
-  `DTT.SanitizeBarHeight`), in the profile part. Slider "Pull bar height"
+  whole pixels 2 to 12 (Dyre, 2026-12-11: "up to I think 12px (2x
+  default)"), default 6 (Dyre, 2026-12-11: "Lets set the default
+  height/width of the bar to 6px (3, you don't even really see them)"; 3 was
+  the old fixed height and 1.6.0's default; `DTT.SanitizeBarHeight`), in the
+  profile part. 1.6.0 wrote 3 into every save, so a save without
+  `barHeightSaves` 1 that holds 3 becomes 6 once; another value stays. Slider "Pull bar height"
   after "Pull bars under nameplates", "N px", the gold default mark, greyed
   while Group Warnings or the pull bars are off. A change applies at once
   (`RefreshThreat`), also in combat: plain frames. Not built: showing only
   the highest bars. Ranking needs a compare, and the members' values on a
-  plate are secret.
+  plate are secret. Sorting by the drawn length (Dyre, 2026-12-11: "can we
+  sort them by pixel-width (length) of the rendered bar?") is secret too,
+  so sorting cannot be built (closed): Dyre's solo probe (Forever 1.60.1
+  build 71346, combat, 2026-12-11): "nameplate3 bar player: fill
+  width=secret(number) anchoring secret=true bar width=131.1
+  value=secret(number)". The whole bar's width reads; the fill's does not.
+  Before the probe: Forever's API docs (Gethe/wow-ui-source 9437644) mark SetValue with a
+  secret as adding the BarValue aspect, and GetWidth, GetSize, GetRect, and
+  GetRight as SecretWhenAnchoringSecret. `/dct debug_threat` reads, for the
+  first plate with pull bars, each shown bar's fill width, the fill's
+  IsAnchoringSecret, the bar's width, and its value, plain or secret
+  (TankProbe.lua `ReportBarLengths`, `DTT.PullBarsFor`), kept as a check
+  for later builds.
+  `/dct probe_bars on|off` (no word toggles; Dyre, 2026-12-11: "a probe
+  option that turns bars on always, even if I'm alone and it just shows my
+  100%"): for the session only (Threat.lua `barProbe`, never saved), the
+  bars show in any view, solo, and in a raid, and a fifth bar holds your
+  own threat ("player", after the party slots), so the probe runs alone.
 - Pet Taunt warning (PetTaunt.lua, DBR 1.5.0's code): in a group where you
   are not the designated tank, Growl, Torment, or Suffering on autocast; a
   message box widget ("DyresCombatToolsWarning") and a chat line, when it

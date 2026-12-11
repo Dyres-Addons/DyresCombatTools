@@ -88,7 +88,7 @@ local PULL_BAR_GAP = 1
 local PULL_BAR_TEXTURE = "Interface\\TargetingFrame\\UI-StatusBar"
 local PARTY_SIZE = 4
 -- A member's bar color when its class does not read.
-local SLOT_COLORS = {{0.9, 0.9, 0.9}, {0.6, 0.8, 1}, {1, 0.7, 0.9}, {0.8, 1, 0.6}}
+local SLOT_COLORS = {{0.9, 0.9, 0.9}, {0.6, 0.8, 1}, {1, 0.7, 0.9}, {0.8, 1, 0.6}, {1, 0.9, 0.5}}
 local EARLY_WARNING = 80
 local ALARM_GAP = 2
 local TEXTURES = "Interface\\AddOns\\DyresCombatTools\\Textures\\"
@@ -867,7 +867,25 @@ end
 
 -- Pull bars ----------------------------------------------------------------------------
 
+-- /dct probe_bars on (Dyre, 2026-12-11: "a probe option that turns bars on
+-- always, even if I'm alone and it just shows my 100%"): for this session,
+-- the bars show in any view, solo, and in a raid, with your own bar first,
+-- so the bar length probe in /dct debug_threat can run alone. Not saved.
+local barProbe = false
+
+function DTT.SetBarProbe(on)
+    barProbe = on == true
+    DTT.RefreshThreat()
+end
+
+function DTT.BarProbeOn()
+    return barProbe
+end
+
 local function PullBarsWanted()
+    if barProbe then
+        return true
+    end
     return DTT.db.groupWarnings ~= false and DTT.db.pullBars and role == "tank" and Grouped()
         and not (type(IsInRaid) == "function" and Plain(IsInRaid()) == true)
 end
@@ -887,7 +905,8 @@ local function NewPullBars()
     local holder = CreateFrame("Frame", nil, UIParent)
     holder:SetFrameStrata("HIGH")
     holder.bars = {}
-    for slot = 1, PARTY_SIZE do
+    -- One more than the party: your own bar while the probe is on.
+    for slot = 1, PARTY_SIZE + 1 do
         local bar = CreateFrame("StatusBar", nil, holder)
         bar:SetStatusBarTexture(PULL_BAR_TEXTURE)
         bar:SetMinMaxValues(0, 100)
@@ -920,13 +939,15 @@ local function UpdatePullBars(unit, anchor)
         holder:SetPoint("TOPRIGHT", anchor, "BOTTOMRIGHT", 0, -PULL_BAR_GAP)
     end
     local mob = ReadUnit(unit)
-    -- The player's height (pullBarHeight, 2-8 px), set again on a change.
+    -- The player's height (pullBarHeight, 2-12 px), set again on a change.
     local height = DTT.SanitizeBarHeight(DTT.db.pullBarHeight)
     local shown = 0
-    for slot = 1, PARTY_SIZE do
-        local bar, member = holder.bars[slot], "party" .. slot
+    for slot = 1, PARTY_SIZE + 1 do
+        -- Party slots 1-4; the last bar is yours, only while the probe is on.
+        local member = slot <= PARTY_SIZE and "party" .. slot or (barProbe and "player" or nil)
+        local bar = holder.bars[slot]
         local has, scaled = false, nil
-        if Plain(UnitExists(member)) == true then
+        if member and Plain(UnitExists(member)) == true then
             local _, _, value = UnitDetailedThreatSituation(member, mob)
             -- type() and IsSecret only: the value is never compared.
             if DTT.IsSecret(value) or type(value) == "number" then
@@ -953,6 +974,12 @@ local function UpdatePullBars(unit, anchor)
     holder:SetHeight(math.max(1, shown * (height + PULL_BAR_GAP)))
     holder:SetShown(shown > 0)
     return shown > 0 and holder or nil
+end
+
+-- A plate's pull bars (the holder, its bars by party slot), or nil: for
+-- /dct debug_threat's bar length probe.
+function DTT.PullBarsFor(unit)
+    return pullBars[unit]
 end
 
 local function UpdatePlate(unit, alert)

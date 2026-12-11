@@ -215,6 +215,43 @@ local function ReportGroup(label, mob)
     end
 end
 
+-- The bar length probe (Dyre, 2026-12-11: "can we sort them by pixel-width
+-- (length) of the rendered bar?"). Forever's API docs mark SetValue with a
+-- secret as adding the BarValue aspect, and GetWidth, GetSize, GetRect as
+-- SecretWhenAnchoringSecret, so the fill's length is likely secret too. This
+-- reads, for the first plate with pull bars, each shown bar's fill width,
+-- whether its anchoring is secret, and the bar's value: plain or secret.
+-- Read only; nothing is compared. A plain width would allow sorting.
+local function Read(object, method)
+    if not object or type(object[method]) ~= "function" then
+        return "missing"
+    end
+    local ok, value = pcall(object[method], object)
+    return ok and Kind(value) or "error"
+end
+
+local function ReportBarLengths()
+    if not DTT.PullBarsFor then
+        return
+    end
+    for index = 1, MAX_NAMEPLATE_UNITS do
+        local unit = "nameplate" .. index
+        local holder = DTT.PullBarsFor(unit)
+        if holder and holder.bars and holder:IsShown() then
+            for slot, bar in ipairs(holder.bars) do
+                if bar:IsShown() then
+                    local fill = bar.GetStatusBarTexture and bar:GetStatusBarTexture()
+                    Report(string.format("%s bar %s: fill width=%s anchoring secret=%s bar width=%s value=%s",
+                        unit, slot <= 4 and "party" .. slot or "player", Read(fill, "GetWidth"), Read(fill, "IsAnchoringSecret"), Read(bar, "GetWidth"),
+                        Read(bar, "GetValue")))
+                end
+            end
+            return
+        end
+    end
+    Report("bars: no plate shows pull bars (tank view, in a party; or /dct probe_bars on)")
+end
+
 function DTT.ReportThreatProbe()
     ReportContext()
     ReportUnit("target", "target")
@@ -233,6 +270,7 @@ function DTT.ReportThreatProbe()
             end
         end
     end
+    ReportBarLengths()
     ReportEvents()
 end
 

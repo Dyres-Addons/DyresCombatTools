@@ -347,6 +347,13 @@ it sends nothing and saves nothing. `/reload` first. Use a class with a DoT
 - [ ] Pull bars: under each enemy plate, one thin bar per party member in
       its class color, rising as that member's threat rises; none in a raid,
       in the DPS view, or solo; the label placed Below sits under them.
+- [x] Bar length probe (2026-12-11, build 71346: fill width secret,
+      anchoring secret true, so the bars cannot be sorted): tank a pack in a party, in combat, and run
+      `/dct debug_threat`. Each "nameplateN bar partyN" line shows "fill
+      width" as a number (sorting by length could work) or "secret(number)"
+      (it cannot). Note "anchoring secret" and "value" too. Solo: type
+      `/dct probe_bars on` first; your own bar shows under each mob that
+      has you on its threat list ("nameplateN bar player").
 - [ ] The icons show on both clients: the drawn shield and crossed swords,
       each in the text's color (green, yellow, red, blue, orange for
       LOSING, white when secret), with a dark outline that reads on light

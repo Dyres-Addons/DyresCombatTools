@@ -5,6 +5,10 @@ first. The release builder copies the section for the TOC version into the
 GitHub release notes and the CurseForge changelog, and fails if that section
 is missing.
 
+## 1.6.1
+### Other changes
+- The pull bars under nameplates are now 6 px thick by default, twice what they were. At 3 px they were easy to miss, and at 6 you can see at a glance who's closing in on your threat. If you set any height but 3, yours stays. The slider now goes up to 12 px.
+
 ## 1.6.0
 ### Features
 - You can make the pull bars under nameplates thicker or thinner. Set "Pull bar height" under Group Warnings. Thanks to dyne221 on CurseForge for the idea.
