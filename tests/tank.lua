@@ -2356,7 +2356,8 @@ test("settings page: the threat sections, then Group Warnings, then Tank Tools",
     end}})
     local order = {}
     for _, entry in ipairs(state.page) do
-        if type(entry) == "string" and (entry:find("^## ") or entry:find("^DYRE_")) then
+        -- DYRE_FAR_PLATES: the Toolkit's own row since 2.29.0 (not in CI's copy).
+        if type(entry) == "string" and (entry:find("^## ") or entry:find("^DYRE_")) and entry ~= "DYRE_FAR_PLATES" then
             order[#order + 1] = entry
         end
     end

@@ -787,6 +787,7 @@ function ns.InitializeTank()
     DTT.InitializeButtons()
     DTT.InitializePullDisplay()
     DTT.InitializeGroupSettings()
+    ns.settingsReady = true
     DTT.InitializeTauntProbe()
     DTT.InitializeDotProbe()
 end

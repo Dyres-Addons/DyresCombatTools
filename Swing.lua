@@ -2043,6 +2043,10 @@ end
 -- Settings: a section on DCT's page, after Tank Tools ------------------------------
 
 local category, layout
+-- On another AddOn's page, each setting variable gets that page's own name
+-- (Blizzard refuses a name registered twice).
+local function Plain(name) return name end
+local Var = Plain
 
 local function Section(text)
     if type(CreateSettingsListSectionHeaderInitializer) == "function" and type(layout) == "table"
@@ -2052,7 +2056,7 @@ local function Section(text)
 end
 
 local function Proxy(variable, variableType, name, default, getValue, setValue)
-    return Settings.RegisterProxySetting(category, variable, variableType, name, default, getValue, setValue)
+    return Settings.RegisterProxySetting(category, Var(variable), variableType, name, default, getValue, setValue)
 end
 
 local function Checkbox(variable, name, key, default, tooltip)
@@ -2074,7 +2078,7 @@ local function Greyed(initializer, predicate, watch)
         end
         if type(initializer.AddEvaluateStateCVar) == "function" then
             for _, variable in ipairs(watch) do
-                initializer:AddEvaluateStateCVar(variable)
+                initializer:AddEvaluateStateCVar(Var(variable))
             end
         end
     end
@@ -2138,9 +2142,15 @@ local function WandZoneSlider(tooltip)
     ns.AddDefaultTick(Settings.CreateSlider(category, setting, options, tooltip), range)
 end
 
-function ns.AddSwingSettings(pageCategory, pageLayout)
+local SWING_TITLE = "Swing Timer"
+
+-- ctx: a host page's settings section context; nil on our own page.
+function ns.AddSwingSettings(pageCategory, pageLayout, ctx)
     category, layout = pageCategory, pageLayout
-    Section("Swing Timer")
+    Var = ctx and ctx.variable or Plain
+    if not ctx then
+        Section(SWING_TITLE)
+    end
     Dropdown("DYRE_SWING_SHOW", "Show", "show", Swing.SHOW_MODES, Swing.SHOW_LABELS, Swing.DEFAULT_SHOW,
         "Shows the swing timer in combat, all the time, or never.")
     OpacitySlider("DYRE_SWING_OPACITY_COMBAT", "Opacity in combat", "combatOpacity",
@@ -2173,11 +2183,44 @@ function ns.AddSwingSettings(pageCategory, pageLayout)
         CastBarOn, {"DYRE_SWING_SHOW", "DYRE_SWING_CAST_BAR"})
     Dropdown("DYRE_SWING_THEME", "Theme", "theme", Swing.THEME_KEYS, Swing.THEME_LABELS, "gold",
         "Picks the gold and black look or the tactical black and red look.")
-    if widget then
-        ns.toolkit.AddWidgetSettings(category, layout, widget, {
+    -- Sections version 2 maps the size rows' variables; before it they stay on
+    -- our own page, so no variable is registered twice.
+    if widget and (not ctx or (tonumber(ns.toolkit.SETTINGS_SECTIONS_VERSION) or 0) >= 2) then
+        ns.toolkit.AddWidgetSettings(category, layout, widget, {variable = ctx and Var or nil,
             labels = {scale = "Swing timer size (%)", width = "Swing timer width"}})
     end
+    Var = Plain
 end
+
+-- The sections other Dyre's AddOns show on their own pages (Dyre's Toolkit
+-- 2.17.0; for Hunter Tools Forever, Dyre, 2026-12-16): the rows read and write
+-- DCT's own settings. Neither has a top switch of its own ("master"): the
+-- swing timer's is its Show choice, the warning is one row. Registered as the
+-- files load, before any host's PLAYER_LOGIN; built only after ours.
+local SECTIONS = {
+    {key = "swing", title = SWING_TITLE, build = ns.AddSwingSettings},
+    {key = "petTaunt", title = "Pet Taunt Warning", build = function(...) return DTT.AddPetTauntSetting(...) end},
+}
+
+function ns.RegisterSettingsSections()
+    local toolkit = ns.toolkit
+    if (tonumber(toolkit.SETTINGS_SECTIONS_VERSION) or 0) < 1
+            or type(toolkit.RegisterSettingsSection) ~= "function" then
+        return false
+    end
+    for _, section in ipairs(SECTIONS) do
+        toolkit.RegisterSettingsSection({addon = DTT.ADDON, key = section.key, title = section.title,
+            build = function(pageCategory, pageLayout, ctx)
+                if not ns.settingsReady or ctx.part == "master" then
+                    return false
+                end
+                return section.build(pageCategory, pageLayout, ctx) ~= false
+            end})
+    end
+    return true
+end
+
+ns.RegisterSettingsSections()
 
 -- /dct debug_swing and /dct swing_reset ---------------------------------------------------
 

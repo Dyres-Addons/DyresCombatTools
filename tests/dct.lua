@@ -496,3 +496,39 @@ test("tank bar: an older Toolkit keeps the row layout and shows no Layout row", 
     equal(second[1], "LEFT", "today's row")
     equal(second[4], 4 + 30 + 4)
 end)
+
+-- Settings sections (for Hunter and Warlock Tools Forever; Dyre, 2026-12-16).
+-- CI's copy of the Toolkit may have none: then there is nothing to test.
+local function Sections(class)
+    local state = fixture({class = class})
+    if type(state.toolkit.RegisterSettingsSection) ~= "function" then
+        return nil
+    end
+    return state, function(key, part)
+        local page, layout = state.env.Settings.RegisterVerticalLayoutCategory("Host " .. key .. (part or ""))
+        return state.toolkit.AddSettingsSection(page, layout, {addon = "DyresCombatTools", key = key,
+            host = "HunterToolsForever", part = part})
+    end
+end
+
+test("sections: a host page changes DCT's own swing timer and pet taunt settings", function()
+    local state, draw = Sections("HUNTER")
+    if not state then return end
+    equal(draw("swing", "rest"), "rows")
+    equal(draw("petTaunt", "rest"), "rows")
+    local db = state.env.DyresCombatToolsCharDB
+    state.settings.DYRE_HUNTERTOOLSFOREVER__DYRE_SWING_SHOW:SetValue("always")
+    equal(db.swing.show, "always")
+    equal(state.settings.DYRE_SWING_SHOW:GetValue(), "always", "DCT's own row shows it too")
+    state.settings.DYRE_HUNTERTOOLSFOREVER__DYRE_PET_TAUNT:SetValue(false)
+    equal(db.petTaunt, false)
+    equal(#state.toolkit.SettingsSectionFailures(), 0)
+end)
+
+test("sections: no top switch, and no pet taunt row for a class without one", function()
+    local state, draw = Sections("WARRIOR")
+    if not state then return end
+    equal(draw("swing", "master"), nil)
+    draw("petTaunt", "rest")
+    equal(state.settings.DYRE_HUNTERTOOLSFOREVER__DYRE_PET_TAUNT, nil)
+end)

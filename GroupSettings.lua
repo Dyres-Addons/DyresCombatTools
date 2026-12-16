@@ -265,6 +265,24 @@ function DTT.OnOwnerChanged(feature)
     end
 end
 
+-- The pet taunt warning's switch on another AddOn's page (Swing.lua's
+-- SECTIONS), for a class with a pet taunt. Greyed while Group Warnings is off.
+function DTT.AddPetTauntSetting(pageCategory, _, ctx)
+    if not DTT.PET_TAUNTS[DTT.classFile] then
+        return false
+    end
+    local setting = Settings.RegisterProxySetting(pageCategory, ctx.variable("DYRE_PET_TAUNT"),
+        Settings.VarType.Boolean, "Warn: pet taunt on in a group", true, function() return DTT.db.petTaunt end,
+        function(value)
+            DTT.db.petTaunt = value == true
+            DTT.CheckPetTaunt()
+        end)
+    Greyed(Settings.CreateCheckbox(pageCategory, setting,
+        "Warns you when your pet's taunt is on autocast in a group where you are not the tank."),
+        function() return DTT.db.groupWarnings ~= false end, {"DYRE_GROUP_WARNINGS"})
+    return true
+end
+
 function DTT.InitializeGroupSettings()
     category, layout = ns.HomeCategory()
     if not category then
