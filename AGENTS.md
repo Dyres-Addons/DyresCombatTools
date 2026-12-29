@@ -419,6 +419,13 @@ PLAYER_LOGIN calls `ns.InitializeTank` after the toolkit's own settings.
   mark (GroupSettings.lua `Slider`, which the pull slider uses too). A move
   re-places every label at once (`RefreshThreat`), also in combat: labels
   are plain frames.
+- Platynator 563 (Dyre, 2026-12-29: "Anchoring disallowed as dependent object
+  would inherit forbidden aspects: UntrustedLayoutScriptExecution"): its bars
+  use Blizzard's DisableUntrustedLayoutScriptsTemplate, and since 12.1 the game
+  lets only frames with that aspect anchor to them. Every frame of ours that
+  anchors to another AddOn's bar is made by `BarFrame` (Threat.lua), which uses
+  the same template where the client has it. Children get it from the parent.
+  Never put an OnSizeChanged script or a BackdropTemplate on them.
 - Label size (Dyre, 2026-11-13: "make the size of the threat indicator
   scale up or down, up to 100% (2x) it's default size"): `plateScale` and
   `targetScale`, whole percent 50 to 200, default 100

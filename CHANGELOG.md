@@ -5,6 +5,10 @@ first. The release builder copies the section for the TOC version into the
 GitHub release notes and the CurseForge changelog, and fails if that section
 is missing.
 
+## 1.7.1
+### Fixes
+- Threat labels and pull bars show on Platynator's nameplates again. Its latest update made the game refuse them, and you got an error with every enemy nameplate instead. Thanks to Museikage on CurseForge for the report!
+
 ## 1.7.0
 ### Other changes
 - The swing timer and pet taunt warning settings can now show up in a class AddOn's settings too, so you can change them there or here.

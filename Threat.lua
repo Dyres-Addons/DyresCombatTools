@@ -559,8 +559,22 @@ function DTT.ShowThreat(label, reading, role, plate)
     return true
 end
 
+-- A frame that may sit on another AddOn's bar. Since 12.1 the game refuses to
+-- anchor a frame to one with the UntrustedLayoutScriptExecution aspect unless it
+-- has it too, and Platynator 563's bars have it (Dyre, 2026-12-29: "Anchoring
+-- disallowed as dependent object would inherit forbidden aspects"). Blizzard's
+-- template gives it; children get it from their parent. The only cost: no
+-- OnSizeChanged script on the frame, its children, or anything anchored to it.
+local LAYOUT_TEMPLATE = "DisableUntrustedLayoutScriptsTemplate"
+
+local function BarFrame()
+    local known = type(C_XMLUtil) == "table" and type(C_XMLUtil.GetTemplateInfo) == "function"
+        and C_XMLUtil.GetTemplateInfo(LAYOUT_TEMPLATE) ~= nil
+    return CreateFrame("Frame", nil, UIParent, known and LAYOUT_TEMPLATE or nil)
+end
+
 local function NewLabel()
-    local label = CreateFrame("Frame", nil, UIParent)
+    local label = BarFrame()
     label:SetSize(1, ICON_SIZE)
     label:SetFrameStrata("HIGH")
     label.icon = label:CreateTexture(nil, "OVERLAY", nil, 0)
@@ -902,7 +916,7 @@ local function MemberColor(member, slot)
 end
 
 local function NewPullBars()
-    local holder = CreateFrame("Frame", nil, UIParent)
+    local holder = BarFrame()
     holder:SetFrameStrata("HIGH")
     holder.bars = {}
     -- One more than the party: your own bar while the probe is on.

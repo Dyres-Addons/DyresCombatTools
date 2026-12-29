@@ -61,7 +61,14 @@ local function newRegion(state, kind, parent)
     function methods:SetShown(shown) self.shown = shown and true or false end
     function methods:SetEnabled(on) self.isEnabled = on and true or false end
     function methods:IsShown() return self.shown end
-    function methods:SetPoint(...) self.points[#self.points + 1] = {...} end
+    function methods:SetPoint(...)
+        -- The client's 12.1 rule: only a frame with the aspect may anchor to one that has it.
+        local relative = select(2, ...)
+        if type(relative) == "table" and rawget(relative, "layoutAspect") and not rawget(self, "layoutAspect") then
+            error("Anchoring disallowed as dependent object would inherit forbidden aspects: UntrustedLayoutScriptExecution", 2)
+        end
+        self.points[#self.points + 1] = {...}
+    end
     function methods:ClearAllPoints() self.points = {} end
     function methods:GetPoint() local p = self.points[1] or {}; return p[1], p[2], p[3], p[4], p[5] end
     function methods:SetAttribute(name, value) self.attributes[name] = value end
@@ -120,6 +127,8 @@ local function newRegion(state, kind, parent)
         function group:IsPlaying() return self.playing == true end
         return group
     end
+    -- Children, textures, and texts have their parent's layout aspect.
+    region.layoutAspect = parent and rawget(parent, "layoutAspect") or nil
     setmetatable(region, {__index = function(_, key)
         -- options.noUnitEvents: a client without RegisterUnitEvent.
         if key == "RegisterUnitEvent" and state.noUnitEvents then return nil end
@@ -328,6 +337,7 @@ local function fixture(options)
     env.CreateFrame = function(kind, name, parent, template)
         local frame = newRegion(state, kind, parent)
         frame.name, frame.template = name, template
+        if template == "DisableUntrustedLayoutScriptsTemplate" then frame.layoutAspect = true end
         -- Which files made it: "toolkit", "dct" (as the files load), or nil (later).
         frame.madeBy = state.loading
         if template == "SecureActionButtonTemplate" or template == "SecureHandlerBaseTemplate" then
@@ -2256,6 +2266,27 @@ test("pull bars: not in a raid, not in the DPS view, not solo, and off in the se
     state.group.raid = true
     state.fire("GROUP_ROSTER_UPDATE")
     equal(Bars(state, "nameplate1").shown, false, "the party became a raid")
+end)
+
+-- Platynator 563 (Dyre, 2026-12-29).
+test("a plate bar with the game's layout restriction: the label and the pull bars still go on it", function()
+    local state = Party({others = {party1 = {nameplate1 = {false, 0, 60}}}})
+    local env = state.env
+    env.C_XMLUtil = {GetTemplateInfo = function(name)
+        return name == "DisableUntrustedLayoutScriptsTemplate" and {} or nil
+    end}
+    local bar = env.CreateFrame("StatusBar", nil, env.UIParent, "DisableUntrustedLayoutScriptsTemplate")
+    equal(pcall(function() env.CreateFrame("Frame", nil, env.UIParent):SetPoint("LEFT", bar, "RIGHT") end), false,
+        "the client refuses a plain frame")
+    Plate(state, "nameplate1", {true, 3, 100})
+    state.plates.nameplate1.bar = bar
+    state.fire("NAME_PLATE_UNIT_ADDED", "nameplate1")
+    local holder = Bars(state, "nameplate1")
+    equal(holder.shown, true)
+    equal(holder.points[1][2], bar)
+    local label = state.ns.ThreatLabels().nameplate1
+    equal(label.shown, true)
+    equal(label.points[1][2], bar)
 end)
 
 test("pull bars sit under the health bar; a label placed below goes under them", function()
