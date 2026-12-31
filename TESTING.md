@@ -116,6 +116,11 @@ prints the checks and the state; `/dct swing_reset` puts the frame back.
       at the cast's start or end. The look: next to the game's own bar, does
       it match John's hand-aligned setup? Does the name over the first row
       read well, and feel right?
+- [ ] At rest (Show: Always, no enemy target, out of combat): only the bar, no
+      empty line, no red or orange zone, a grey edge with Tactical. A cast (a
+      mount, Hearthstone) takes the bar's place and the box keeps its size.
+      Target an enemy: the range line opens under the same top edge. In a
+      fight nothing changed.
 - [ ] Cast bar spark: a thin spark rides the fill's right end, for casts and
       channels. If it sits still or is missing, `/dct debug_swing` "spark="
       says whether it was anchored; if it does not follow, ship without it.

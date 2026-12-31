@@ -130,6 +130,8 @@ Profile: copy, export, and import it on Dyre's Toolkit's own settings page.
   the swing bars never move when you cast. "Hide the game's cast bar" hides
   the game's player cast bar while ours shows; turn it off and the game's
   bar comes back at once.
+- Out of combat with no enemy target, the box is only your bar: no range line
+  and no zones. A cast then takes the bar's place.
 - Only bars in use: the frame grows and shrinks with the swings you use.
 - Show it in combat (the default), always, or never. Two themes (Gold, and
   Tactical with rounded corners), size and width, and opacity in and out of

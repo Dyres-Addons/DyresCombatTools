@@ -160,6 +160,8 @@ Swing.THEMES = {
         -- border; it's corners need to be rounded"): two 9-slice textures,
         -- else the square Backdrop edge above.
         rounded = true,
+        -- At rest: grey, because the theme's own edge looks like "out of range".
+        restBorder = {0.3, 0.3, 0.3},
     },
 }
 -- The rounded Tactical frame: scripts/make_tactical_frame.py draws both (32
@@ -182,6 +184,8 @@ Swing.CAST_SPARK_FILE = "Interface\\CastingBar\\UI-CastingBar-Spark"
 -- A finished cast stays full this long; an interrupted or failed one, red, this long.
 Swing.CAST_DONE_HOLD = 0.3
 Swing.CAST_FAIL_HOLD = 1
+-- Room for the inside cast time, when it shares the name's line.
+Swing.CAST_INSIDE_TIME = 36
 Swing.CAST_SAMPLE = {name = "Cast bar", time = "1.5 s"}
 -- The game's player cast bar's events (CastingBarFrame.lua SetUnit), for
 -- ours and to give the game's bar back.
@@ -774,6 +778,14 @@ local function RowShown(swingType)
     return swingType == Swing.PrimaryRow() or InUse(swingType)
 end
 
+-- Out of combat with nothing to tell: no enemy target (no range state) and no
+-- swing running. The box is then only the bars, with no empty line above them.
+local function Resting()
+    return not Unlocked() and not InCombat() and shown == nil
+        and not (Active(0) or Active(1) or Active(2))
+end
+Swing.Resting = Resting
+
 local function ShownRows()
     local list = {}
     for _, swingType in ipairs(Swing.RowOrder()) do
@@ -786,9 +798,11 @@ end
 Swing.ShownRows = ShownRows
 
 -- The header line holds the range word and the cast bar; it stays while the
--- cast bar is on, so a cast never moves the swing bars.
+-- cast bar is on, so a cast never moves the swing bars. At rest there is no
+-- header line: a cast takes the first bar's place (Layout), so the box keeps
+-- its size then too. Without bars (Classic Era) the line stays.
 local function HeaderShown()
-    return RangeWanted() or CastWanted()
+    return (RangeWanted() or CastWanted()) and not (Resting() and #ShownRows() > 0)
 end
 
 local function Measure()
@@ -849,7 +863,9 @@ local function PlaceHold()
     if not row then
         return
     end
-    local wanted = HoldWanted()
+    -- Out of combat only while a shot's bar runs: on an empty bar the zones
+    -- mean nothing.
+    local wanted = HoldWanted() and (InCombat() or Active(2) or Unlocked())
     local width = HoldWidth(lastRanged)
     if wanted and width > 0 then
         row.hold:SetWidth(width)
@@ -955,6 +971,9 @@ local function PaintCast()
         local row = rows[swingType]
         if row then
             row.label:SetShown(not (showing and swingType == castRow and not cue))
+            -- At rest the cast bar is in the first bar's place.
+            row.frame:SetShown(RowShown(swingType)
+                and not (showing and swingType == castRow and not HeaderShown()))
         end
     end
     local running = sample or (castState ~= nil and not castState.ending)
@@ -1060,7 +1079,16 @@ local function Layout(width)
     widget.castName:ClearAllPoints()
     if castRow then
         widget.castName:SetPoint("CENTER", rows[castRow].frame, "CENTER", 0, 0)
-        widget.castName:SetWidth(barWidth)
+        local nameWidth = barWidth
+        if not HeaderShown() then
+            widget.cast:SetPoint("TOPLEFT", widget, "TOPLEFT", PAD, -PAD)
+            widget.cast:SetSize(barWidth, ROW_HEIGHT)
+            -- The name and an inside time share this line.
+            if DB().castTime == "inside" then
+                nameWidth = math.max(1, barWidth - 2 * Swing.CAST_INSIDE_TIME)
+            end
+        end
+        widget.castName:SetWidth(nameWidth)
     end
     PlaceCastTime()
     PlaceHold()
@@ -1078,7 +1106,7 @@ function Paint()
     if Unlocked() and state == nil and RangeWanted() then
         state = "range"
     end
-    local border = theme.border
+    local border = Resting() and theme.restBorder or theme.border
     if state then
         border = Swing.GOOD[state] and GREEN or RED
     end
@@ -1216,13 +1244,27 @@ local function StartBar(row, duration)
     return true
 end
 
--- The hold-still label's two one-shot timers for a ranged swing starting now.
-local function StartHold(duration)
+local function StopHold()
     for _, timer in ipairs(holdTimers) do
         Cancel(timer)
     end
     holdTimers = {}
     LeaveHold()
+end
+
+-- Combat ended: the bars empty, and no swing counts as running.
+local function EndSwings()
+    for swingType = 0, 2 do
+        Cancel(activeTimers[swingType])
+        activeTimers[swingType], activeUntil[swingType] = nil, nil
+    end
+    StopHold()
+    ClearBars()
+end
+
+-- The hold-still label's two one-shot timers for a ranged swing starting now.
+local function StartHold(duration)
+    StopHold()
     if HoldWanted() then
         holdTimers[1] = NewTimer(math.max(0, duration - Swing.HoldTime(duration)), EnterHold)
         holdTimers[2] = NewTimer(duration, LeaveHold)
@@ -1239,7 +1281,7 @@ function Swing.OnSwing(duration, swingType)
     if not row then
         return
     end
-    local before = table.concat(ShownRows(), ",")
+    local before, wasResting = table.concat(ShownRows(), ","), Resting()
     activeUntil[swingType] = Now() + duration + Swing.LINGER
     Cancel(activeTimers[swingType])
     activeTimers[swingType] = NewTimer(duration + Swing.LINGER, function()
@@ -1267,8 +1309,8 @@ function Swing.OnSwing(duration, swingType)
         StartBar(rows[2], lastRanged)
         PaintRows()
     end
-    -- Grow or shrink only when the rows shown change.
-    if table.concat(ShownRows(), ",") ~= before then
+    -- Grow or shrink only when the rows shown change, or the rest ends.
+    if wasResting or table.concat(ShownRows(), ",") ~= before then
         Swing.Refresh()
     elseif swingType == 2 then
         PlaceHold()
@@ -1951,9 +1993,14 @@ local function OnEvent(_, event, ...)
             wandStopped = false
         end
         if not inCombat and not Unlocked() then
-            ClearBars()
+            EndSwings()
         end
         Swing.Refresh()
+        -- The kill that ended combat sends no range event: a dead target has
+        -- no range word.
+        if not inCombat then
+            Swing.Evaluate()
+        end
     elseif event == "START_AUTOREPEAT_SPELL" then
         SetWandStopped(false)
     elseif event == "STOP_AUTOREPEAT_SPELL" then

@@ -986,6 +986,16 @@ right after the saved settings load, so it works without the threat API.
   the background and the border color (green or red by range). The Backdrop
   is cleared under them. Without slices (`widget.sliced` false), the square
   Backdrop edge stays. Gold is unchanged.
+- At rest (1.8.0; Dyre, 2026-12-30: "make the out-of-combat swing
+  timer/cast-bar look a bit cleaner? it looks and works well when fighting"):
+  `Swing.Resting` is locked, out of combat, no range state, no swing running.
+  Then no header line (the box is only the bars; without bars, on Classic
+  Era, it stays), and Tactical's edge is grey (`restBorder`: its own red looks
+  like out of range). A cast at rest takes the first bar's place, so the box
+  keeps its size. Out of combat the red and clip zones show only while a
+  ranged swing runs. Combat's end empties the bars, cancels the hold-still
+  timers, and counts no swing as running (`EndSwings`). The frame's top edge
+  never moves (DBR's combo point bar sits on it).
 - `/dyre debug_swing` (APIs, settings, each check and its answer, the state,
   the weapon subclass, near, and a cast line: available, settings, game bars
   hidden, casting, text binding, spark, rounded) and `/dyre swing_reset`.

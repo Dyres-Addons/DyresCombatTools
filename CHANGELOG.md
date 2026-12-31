@@ -5,6 +5,10 @@ first. The release builder copies the section for the TOC version into the
 GitHub release notes and the CurseForge changelog, and fails if that section
 is missing.
 
+## 1.8.0
+### Other changes
+- The swing timer is tidier out of combat if you set Show to Always. With no enemy targeted, it's just your bar: no empty line above it, no leftover red and orange zones, and a grey edge on the Tactical theme instead of red. If you use the cast bar, a cast takes the bar's place, so the box doesn't jump. It looks the same as before in a fight.
+
 ## 1.7.1
 ### Fixes
 - Threat labels and pull bars show on Platynator's nameplates again. Its latest update made the game refuse them, and you got an error with every enemy nameplate instead. Thanks to Museikage on CurseForge for the report!
